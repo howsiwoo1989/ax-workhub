@@ -81,3 +81,12 @@ npm run test:deployment
 - [Node.js 버전과 engines 설정](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
 - [Vercel CLI 배포](https://vercel.com/docs/cli/deploying-from-cli)
 - [Git 배포 연결](https://vercel.com/docs/git)
+
+## PM-025 — 승인된 Mock 어시스턴트 배포 결과
+
+- 기능 커밋: ad2749f5c375cb82d6bf660e47097367b43f473f. main push 완료.
+- push 후 해당 커밋의 자동 배포와 GitHub 체크가 생성되지 않았습니다. 저장소·운영 브랜치 연결은 유지됐고 같은 저장소 재연결은 already connected로 응답했습니다. 자동 시작 누락의 원인은 미확인입니다. Git 연동 자동 배포 복구 완료로 기록하지 않습니다.
+- 승인된 작업을 배포하기 위해 Vercel API에 Git 원본(repoId·main·정확한 커밋 SHA)을 지정해 Production 배포를 시작했습니다. 로컬 미커밋 자료를 업로드하지 않았습니다. 배포 dpl_2BQ6zDRdcTHSu8XynJmL9tyn3m5k / https://ax-workhub-7lfojia7j-howsiwoo.vercel.app 의 Ready·기능 커밋 일치·https://ax-workhub-tau.vercel.app 별칭 할당을 확인했습니다. API 기록 source는 cli입니다.
+- 공개 URL에서 기존 배포 회귀 검사와 어시스턴트 검사 모두 375px·1440px 통과했습니다. 기존 배포 검사 원본은 보존하고 이번 결과를 [별도 근거](evidence/deployment-pm025-results.json)에 기록했습니다. 어시스턴트는 생성·수정·확정 해제·복사 실패·빈 결과·전체 전환·API 오류 시 초안 보존을 확인했습니다.
+- 위 결과는 Codex의 Chromium 자동 검증입니다. UAT-023의 PM 인수와 구분하며 이번 공개 배포에 대한 PM 직접 실기기 검수를 새로 수행한 것으로 기록하지 않습니다.
+- 이후 승인 후 배포도 push 자동 시작 여부를 확인합니다. 시작되지 않으면 승인 커밋의 Git 원본 배포로 작업을 완료하고 자동 시작 문제를 보고합니다. 배포 근거 후속 커밋도 Ready·공개 동작을 확인하며 해당 최종 SHA·배포 ID는 작업 완료 보고에서 제공합니다.

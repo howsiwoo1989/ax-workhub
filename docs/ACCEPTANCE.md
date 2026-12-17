@@ -271,3 +271,7 @@ PM-015에서 확인 대기였던 필수 범위는 사용자 ‘모두 필수로 
 - npm run typecheck·npm test(29건)·npm run build 통과. Zod Rollup 주석 경고 2건은 유지됩니다.
 - 127.0.0.1:3011 개발 서버에서 npm run test:layout 및 ASSISTANT_BASE_URL 지정 어시스턴트 검사 통과(375px·1440px). 레이아웃 초기 2회는 Vite 의존성 최적화 재로딩 중 시간 초과 후 최적화 완료 상태에서 재실행 통과했습니다.
 - Windows 로컬 프로덕션 서버 실행 오류는 TECHNICAL_REVIEW에 기록했습니다. Vercel 실제 배포 결과는 DEPLOYMENT에서 별도 관리합니다.
+
+## PM-025 공개 배포 개발 검증
+
+승인된 기능 커밋 ad2749f의 Production Ready·커밋 일치·공개 도메인 할당과 375px·1440px의 기존 배포 회귀 및 어시스턴트 검사가 통과했습니다. 배포 ID·실행 방식·증거는 DEPLOYMENT의 PM-025 절을 따릅니다. push 자동 시작은 확인되지 않아 Git 원본 지정 API로 실행했으며 자동 시작 문제의 원인은 미확인입니다. 공개 환경 PM 직접 검수는 추가로 추정하지 않습니다.
