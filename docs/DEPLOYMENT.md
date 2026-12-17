@@ -63,6 +63,10 @@ npm run test:deployment
 
 ## PM 확인
 
+### Git 자동 배포 초기 연결 확인
+
+최초 Git 연결 후 push에서 Vercel이 커밋 작성자의 GitHub 계정을 찾지 못해 배포가 Blocked 상태가 됐습니다. 기존 Production은 정상 유지됐습니다. 이 저장소의 로컬 Git 작성자 이메일을 인증한 GitHub 계정의 noreply 형식으로 맞췄으며 전역 Git 설정과 기존 이력은 변경하지 않았습니다. 이후 새 push의 Ready 여부를 확인해 기록합니다.
+
 실제 기기·브라우저·날짜·결과 및 배포 인수는 [UAT_REPORT](UAT_REPORT.md)의 UAT-022에 기록합니다. Codex 브라우저 결과와 사용자 직접 검수를 분리합니다.
 
 ## 공식 참고
