@@ -108,7 +108,6 @@ test:mvp는 규칙 단위 검사 → 기존 메뉴/업무/보고서/TO 회귀 �
 | 판단·승인 이력과 D001~D015 | [PM_LOG](docs/PM_LOG.md), [DECISIONS](docs/DECISIONS.md) |
 | 구조·기술 문제·리스크 | [ARCHITECTURE](docs/ARCHITECTURE.md), [TECHNICAL_REVIEW](docs/TECHNICAL_REVIEW.md) |
 | KPI·ROI·AI 평가 | [METRICS](docs/METRICS.md) |
-| 면접 답변·내 메모 | [INTERVIEW](docs/INTERVIEW.md) |
 | 공개 URL 준비 | [DEPLOYMENT](docs/DEPLOYMENT.md) |
 
 작업 원칙은 [AGENTS.md](AGENTS.md)를 따릅니다. BACKLOG·RISK_REGISTER·AI_EVALUATION은 기준 문서로 통합한 링크 안내이며 사용자 체크와 기존 설계 기록은 보존합니다.
