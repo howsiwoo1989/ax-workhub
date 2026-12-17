@@ -7,7 +7,7 @@
 - 최초 배포: 2026-12-17, 상태 Ready. 배포 ID: dpl_HZ4fvQFZ8cUyWsZ5vPycTeRapQZf.
 - 공개 주소의 루트 → /dashboard 이동, 주요 화면과 API의 로그인 없는 접근을 확인했습니다. 브라우저 검사 상세는 [배포 검증 근거](evidence/deployment-results.json)를 따릅니다.
 - GitHub: [howsiwoo1989/ax-workhub](https://github.com/howsiwoo1989/ax-workhub), Private. main push·Vercel Git 연결 및 자동 Production 배포 Ready 확인 완료. 자동 배포 검증 커밋은 8203e94이며 배포 ID는 dpl_A2ic6Fu3S72gZhnHuHQhQEVJtTzz 입니다.
-- 기존 1~4단계 인수 승인은 유지합니다. 이번 공개 배포에 대한 PM 실환경 확인은 UAT-022에서 별도로 진행합니다.
+- 기존 1~4단계 인수 승인은 유지합니다. 공개 배포도 UAT-022에서 통과·검수 완료·공개 배포 인수 승인·수정 요청 없음으로 확인했습니다(PM-022).
 
 ## 적용한 설정
 
