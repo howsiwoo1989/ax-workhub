@@ -240,5 +240,5 @@ PM-015에서 확인 대기였던 필수 범위는 사용자 ‘모두 필수로 
 
 - 실제 URL: https://ax-workhub-tau.vercel.app . Vercel Production Ready 상태를 확인했습니다. 플랫폼 배포 ID와 연결 정보는 DEPLOYMENT·PM_LOG에 기록합니다.
 - 검증: `npm run typecheck`와 NITRO_PRESET=vercel·AX_BUILD_DIR=.cache/nuxt-vercel 빌드 통과. `DEPLOYMENT_BASE_URL`을 실제 공개 URL로 지정해 `npm run test:deployment` 통과. [배포 근거](evidence/deployment-results.json)에 주요 페이지/API와 리다이렉트·375/1440px 보고서 생성·클립보드·저장 수명·원본 불변·브라우저 오류 여부를 기록했습니다. 로그인 세션 없는 새 브라우저 컨텍스트를 사용했습니다.
-- GitHub push·자동 배포 연결은 GitHub 기기 인증 대기입니다. 로컬 빌드 성공을 원격 저장소 구성 완료로 간주하지 않습니다. PM 직접 공개 환경 확인은 UAT-022 미검수·미승인입니다. 실제 Jira·다우오피스·실기기·전체 보안/운영 품질을 검증한 것은 아닙니다. 기존 감사 16건은 미해결입니다.
+- GitHub Private 저장소 생성·main push·Vercel Git 연결을 확인했습니다. 후속 push의 자동 배포 Ready 상태는 별도로 확인합니다. 로컬 빌드 성공을 원격 배포 완료로 간주하지 않습니다. PM 직접 공개 환경 확인은 UAT-022 미검수·미승인입니다. 실제 Jira·다우오피스·실기기·전체 보안/운영 품질을 검증한 것은 아닙니다. 기존 감사 16건은 미해결입니다.
 

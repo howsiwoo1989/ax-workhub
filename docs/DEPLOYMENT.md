@@ -6,7 +6,7 @@
 - Vercel 프로젝트: [howsiwoo/ax-workhub](https://vercel.com/howsiwoo/ax-workhub)
 - 최초 배포: 2026-12-17, 상태 Ready. 배포 ID: dpl_HZ4fvQFZ8cUyWsZ5vPycTeRapQZf.
 - 공개 주소의 루트 → /dashboard 이동, 주요 화면과 API의 로그인 없는 접근을 확인했습니다. 브라우저 검사 상세는 [배포 검증 근거](evidence/deployment-results.json)를 따릅니다.
-- GitHub 계정: howsiwoo1989. 신규 ax-workhub Private 저장소 연결은 GitHub 기기 로그인 승인 대기입니다. GitHub 자동 배포 연결이 완료된 것으로 기록하지 않습니다.
+- GitHub: [howsiwoo1989/ax-workhub](https://github.com/howsiwoo1989/ax-workhub), Private. main 브랜치 최초 push 및 Vercel Git 연결 완료. 후속 push의 자동 배포 결과는 아래 실행 기록에 추가합니다.
 - 기존 1~4단계 인수 승인은 유지합니다. 이번 공개 배포에 대한 PM 실환경 확인은 UAT-022에서 별도로 진행합니다.
 
 ## 적용한 설정
@@ -34,7 +34,7 @@ npx vercel link --project ax-workhub --scope howsiwoo
 npx vercel deploy --prod --scope howsiwoo
 ```
 
-이미 인증·연결된 경우 login과 link를 반복하지 않아도 됩니다. GitHub 연결이 완료되면 Production 브랜치 push에 따른 자동 배포 결과를 추가 확인합니다. 로컬 Git 초기화만으로 GitHub push나 자동 배포가 완료되는 것은 아닙니다.
+이미 인증·연결된 경우 login과 link를 반복하지 않아도 됩니다. 평소에는 main 브랜치에 push하면 Vercel Git 연결이 새 배포를 시작합니다. GitHub 저장소는 Private이고 위 Production URL은 로그인 없이 공개 접근됩니다. 로컬 Git 초기화만으로 원격 push나 자동 배포 완료를 판단하지 않습니다.
 
 Vercel 어댑터의 로컬 빌드 확인:
 

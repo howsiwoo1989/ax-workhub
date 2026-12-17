@@ -43,6 +43,6 @@ P0·P1·P2는 Codex 제안 분류이며 아래 PM 판단이 있는 항목 외에
 | BL-018 | TO 표를 월 기준 공통 표 한 개로 변경 | UAT-018 부분 통과·승인 기록 보존. 후속 빈칸 검사 요청은 BL-020·UAT-020에서 보완·통과·승인 완료 | PM-013~017 / REQ-025 / UAT-018·020 |
 | BL-019 | 보고서 하단 특이사항·비고 입력 | UAT-019 통과·승인. 빈 비고 ‘없음’ 보완도 UAT-020에서 통과·승인, 수정 요청 없음 | PM-013~017 / REQ-027 / UAT-019·020 |
 | BL-020 | TO 기본 양식·공통 표 빈칸 유효성 | 구현·자동 검증·PM 재검수 통과 및 항목 승인 완료. UAT-020 수정 요청 없음 | PM-015~017 / AC-025-04·05 / UAT-020 |
-| BL-021 | GitHub·Vercel 공개 Mock 배포 | PM-021 요청. Vercel Production 배포·공개 브라우저 검증 완료. GitHub 기기 인증·원격 생성/푸시·Git 자동 연결 대기, PM 실환경 확인 대기 | PM-021 / DEPLOYMENT / UAT-022 |
+| BL-021 | GitHub·Vercel 공개 Mock 배포 | PM-021 요청. Vercel Production 배포·공개 브라우저 검증, GitHub Private 저장소 생성·main push·Git 연결 완료. 후속 자동 배포 확인 중, PM 실환경 검수 대기 | PM-021 / DEPLOYMENT / UAT-022 |
 
 구현·부분 구현·미구현의 요구별 분류는 ACCEPTANCE만 수정합니다. 작업 상태와 요구 충족·PM 인수를 동일한 완료율로 합산하지 않습니다.
