@@ -236,3 +236,5 @@ ID / 일자 / 해결 문제·가치 / 연결 요구사항 / 제안 주체 / 선�
 ### PM-025 실행 결과 연결
 
 기능 커밋 ad2749f의 main push·Production Ready와 공개 URL 자동 검증을 확인했습니다. push 자동 시작이 관찰되지 않아 승인 커밋의 Git 원본 지정 API로 배포했습니다. 원인과 Git 자동 시작 복구는 미확인입니다. 구체 배포 근거는 DEPLOYMENT의 PM-025, 자동 결과는 ACCEPTANCE를 따릅니다. 공개 배포 PM 직접 검수나 ROI 성과를 새로 만들지 않습니다.
+
+PM-025 후속 확인: 문서 커밋 300eebc에서 source=git의 자동 Production 배포 Ready를 확인했습니다. 첫 push의 시작 누락 이력은 보존하며 현재 Git 자동 배포 확인 근거는 DEPLOYMENT의 후속 절을 따릅니다.

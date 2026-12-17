@@ -90,3 +90,7 @@ npm run test:deployment
 - 공개 URL에서 기존 배포 회귀 검사와 어시스턴트 검사 모두 375px·1440px 통과했습니다. 기존 배포 검사 원본은 보존하고 이번 결과를 [별도 근거](evidence/deployment-pm025-results.json)에 기록했습니다. 어시스턴트는 생성·수정·확정 해제·복사 실패·빈 결과·전체 전환·API 오류 시 초안 보존을 확인했습니다.
 - 위 결과는 Codex의 Chromium 자동 검증입니다. UAT-023의 PM 인수와 구분하며 이번 공개 배포에 대한 PM 직접 실기기 검수를 새로 수행한 것으로 기록하지 않습니다.
 - 이후 승인 후 배포도 push 자동 시작 여부를 확인합니다. 시작되지 않으면 승인 커밋의 Git 원본 배포로 작업을 완료하고 자동 시작 문제를 보고합니다. 배포 근거 후속 커밋도 Ready·공개 동작을 확인하며 해당 최종 SHA·배포 ID는 작업 완료 보고에서 제공합니다.
+
+### PM-025 후속 Git 자동 배포 확인
+
+첫 기능 push의 시작 누락 원인은 미확인으로 보존합니다. 이후 근거 문서 커밋 300eebcbd1c69e60ee5f7972ca8fa4280ed1e317은 별도 배포 API 호출 없이 main push로 자동 배포됐습니다. Vercel source=git, dpl_Asu26mAmUvHcwUMvasssB9TKBHuZ, https://ax-workhub-47tkn8995-howsiwoo.vercel.app 의 Ready·커밋 일치·공개 도메인 별칭을 확인했습니다. 따라서 앞 절의 자동 시작 미확인은 첫 시도 상태이며 후속 push의 Git 자동 배포는 확인됐습니다. 기능 코드 변경 없이 배포 근거 문서만 추가된 버전입니다. 이 확인 기록의 마지막 push도 배포 Ready와 공개 동작 확인 후 작업 완료 보고에 최종 SHA를 제공합니다.
