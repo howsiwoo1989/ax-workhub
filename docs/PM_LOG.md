@@ -204,7 +204,8 @@ ID / 일자 / 해결 문제·가치 / 연결 요구사항 / 제안 주체 / 선�
 - 기록일: 2026-12-17. 사용자가 GitHub·Vercel 환경을 준비했다고 알리며 프로젝트 배포를 요청했습니다. 이후 저장소·Vercel 프로젝트는 아직 없다고 확인했습니다. 이는 Mock 공개 배포·필요한 저장소/프로젝트 구성의 실행 승인으로 기록하며 기존 MVP 기능 인수와 구분합니다.
 - 진행: 로컬 Git main 초기화, Node 22.x engines 및 lockfile 동기화, .vercelignore와 .gitignore 연결 정보 제외를 적용했습니다. Vercel 브라우저 기기 로그인을 거쳐 howsiwoo/ax-workhub 프로젝트를 생성·연결하고 CLI 소스 업로드로 Production을 배포했습니다. 배포 ID dpl_HZ4fvQFZ8cUyWsZ5vPycTeRapQZf, 상태 Ready, 공개 URL https://ax-workhub-tau.vercel.app 입니다.
 - 검증: 타입·Vercel 프리셋 빌드 통과. 실제 공개 URL에서 인증 없는 주요 화면/API 200, 루트 리다이렉트, 375/1440px 보고서 생성·TO·비고·서식 클립보드·기본 양식 저장/초안 소멸·원본 불변을 확인했습니다. 원본은 evidence/deployment-results.json이며 사용자 실기기·다우오피스 직접 검수와 구분합니다.
-- GitHub: 기기 로그인 승인 후 howsiwoo1989 계정을 확인하고 ax-workhub Private 저장소를 생성했습니다. 최초 커밋 c0216e6을 main으로 push했고 Vercel Git 연결을 완료했습니다. 후속 push에 따른 자동 배포 Ready 상태는 추가 확인합니다. 인증 토큰·비밀번호는 채팅이나 프로젝트 파일에 기록하지 않습니다.
+- GitHub: 기기 로그인 승인 후 howsiwoo1989 계정을 확인하고 ax-workhub Private 저장소를 생성했습니다. 최초 커밋 c0216e6을 main으로 push했고 Vercel Git 연결을 완료했습니다. 커밋 8203e94 push로 시작된 자동 Production 배포 dpl_A2ic6Fu3S72gZhnHuHQhQEVJtTzz의 Ready 및 공개 도메인 할당까지 확인했습니다. 인증 토큰·비밀번호는 채팅이나 프로젝트 파일에 기록하지 않습니다.
 - 경계: 로컬 .env.local 및 .vercel 연결 파일의 Git/업로드 제외를 확인했습니다. 실제 Jira·회사 자료·OpenAI 키를 등록하지 않았습니다. 기존 감사 16건·경고는 미해결로 유지하고 유료 추가 기능·도메인 구매·위험 수용 승인을 추정하지 않습니다. 공개 환경 확인은 UAT-022 미검수·미승인으로 준비합니다.
 - 자동 Git 배포 최초 시도: 커밋 91b9d91의 작성자를 Vercel이 GitHub 계정으로 식별하지 못해 Blocked가 됐습니다. 기존 공개 Production은 유지됩니다. 저장소 로컬 Git 이메일만 인증한 계정의 noreply 형식으로 맞추고 새 커밋으로 확인합니다. 전역 설정·기존 커밋 이력·저장소 공개 범위는 변경하지 않습니다.
+- 자동 배포 보완 결과: 커밋 8203e94는 GitHub에서 작성자 howsiwoo1989로 인식됐고 자동 배포 Ready를 확인했습니다. 초기 Blocked 이력을 보존하며 성공으로 덮어쓰지 않습니다. 저장소 main push가 새 배포를 시작하는 경로까지 검증 완료했고 사용자 공개 환경 검수는 별도 UAT-022 대기입니다.
 

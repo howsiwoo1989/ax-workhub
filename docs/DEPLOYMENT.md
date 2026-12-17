@@ -6,7 +6,7 @@
 - Vercel 프로젝트: [howsiwoo/ax-workhub](https://vercel.com/howsiwoo/ax-workhub)
 - 최초 배포: 2026-12-17, 상태 Ready. 배포 ID: dpl_HZ4fvQFZ8cUyWsZ5vPycTeRapQZf.
 - 공개 주소의 루트 → /dashboard 이동, 주요 화면과 API의 로그인 없는 접근을 확인했습니다. 브라우저 검사 상세는 [배포 검증 근거](evidence/deployment-results.json)를 따릅니다.
-- GitHub: [howsiwoo1989/ax-workhub](https://github.com/howsiwoo1989/ax-workhub), Private. main 브랜치 최초 push 및 Vercel Git 연결 완료. 후속 push의 자동 배포 결과는 아래 실행 기록에 추가합니다.
+- GitHub: [howsiwoo1989/ax-workhub](https://github.com/howsiwoo1989/ax-workhub), Private. main push·Vercel Git 연결 및 자동 Production 배포 Ready 확인 완료. 자동 배포 검증 커밋은 8203e94이며 배포 ID는 dpl_A2ic6Fu3S72gZhnHuHQhQEVJtTzz 입니다.
 - 기존 1~4단계 인수 승인은 유지합니다. 이번 공개 배포에 대한 PM 실환경 확인은 UAT-022에서 별도로 진행합니다.
 
 ## 적용한 설정
@@ -65,7 +65,7 @@ npm run test:deployment
 
 ### Git 자동 배포 초기 연결 확인
 
-최초 Git 연결 후 push에서 Vercel이 커밋 작성자의 GitHub 계정을 찾지 못해 배포가 Blocked 상태가 됐습니다. 기존 Production은 정상 유지됐습니다. 이 저장소의 로컬 Git 작성자 이메일을 인증한 GitHub 계정의 noreply 형식으로 맞췄으며 전역 Git 설정과 기존 이력은 변경하지 않았습니다. 이후 새 push의 Ready 여부를 확인해 기록합니다.
+최초 Git 연결 후 push에서 Vercel이 커밋 작성자의 GitHub 계정을 찾지 못해 배포가 Blocked 상태가 됐습니다. 기존 Production은 정상 유지됐습니다. 이 저장소의 로컬 Git 작성자 이메일을 인증한 GitHub 계정의 noreply 형식으로 맞췄으며 전역 Git 설정과 기존 이력은 변경하지 않았습니다. 이후 커밋 8203e94의 GitHub 작성자 연결과 자동 배포 Ready·동일 Production 도메인 할당을 확인했습니다. 이전 Blocked 배포는 실패 이력으로 남기고 삭제하지 않았습니다.
 
 실제 기기·브라우저·날짜·결과 및 배포 인수는 [UAT_REPORT](UAT_REPORT.md)의 UAT-022에 기록합니다. Codex 브라우저 결과와 사용자 직접 검수를 분리합니다.
 
