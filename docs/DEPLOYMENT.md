@@ -94,3 +94,15 @@ npm run test:deployment
 ### PM-025 후속 Git 자동 배포 확인
 
 첫 기능 push의 시작 누락 원인은 미확인으로 보존합니다. 이후 근거 문서 커밋 300eebcbd1c69e60ee5f7972ca8fa4280ed1e317은 별도 배포 API 호출 없이 main push로 자동 배포됐습니다. Vercel source=git, dpl_Asu26mAmUvHcwUMvasssB9TKBHuZ, https://ax-workhub-47tkn8995-howsiwoo.vercel.app 의 Ready·커밋 일치·공개 도메인 별칭을 확인했습니다. 따라서 앞 절의 자동 시작 미확인은 첫 시도 상태이며 후속 push의 Git 자동 배포는 확인됐습니다. 기능 코드 변경 없이 배포 근거 문서만 추가된 버전입니다. 이 확인 기록의 마지막 push도 배포 Ready와 공개 동작 확인 후 작업 완료 보고에 최종 SHA를 제공합니다.
+
+
+## PM-031 — 인수 승인된 로컬 LOCAL 코드 반영·공개 Mock 검증
+
+- 사용자 채팅 ‘검수 완료’와 UAT-024 체크·최종 인수 완료를 확인했습니다. 실제 데이터 기능은 로컬 전용이며 공개 Jira 연동 승인이 아닙니다.
+- 원격 fetch 후 HEAD와 origin/main의 차이 0/0을 확인했습니다. 승인 범위 27개 파일만 커밋하고 main으로 fast-forward 후 push했습니다. docs/INTERVIEW.md는 기존 정책대로 추적하지 않습니다. 사용자 UAT 체크와 메모를 보존했습니다.
+- 기능 커밋: 0fbc240d00a2a6ed2b554708fbfc338d2ca6c3a6. Vercel API의 source=git, gitSource.ref=main, gitSource.sha 일치를 확인했습니다.
+- 자동 Production 배포: dpl_FdMuJVpcXwbQf6X9nBsMEUyfCL2D / https://ax-workhub-5qzgpdkxv-howsiwoo.vercel.app / Ready. 공개 도메인 https://ax-workhub-tau.vercel.app 이 같은 배포를 가리킴을 확인했습니다. 별도 배포 생성 API나 소스 업로드는 하지 않았습니다.
+- 최종 타입 검사·단위 41건·Vercel preset 프로덕션 빌드 통과. 기존 Zod Rollup 주석 경고와 의존성 감사 16건은 유지됩니다.
+- 공개 도메인의 기존 배포 회귀가 Chromium 375/1440px에서 통과했습니다. [자동 결과](evidence/deployment-pm031-results.json)는 기존 증거를 덮어쓰지 않고 별도로 기록했습니다.
+- 공개 도메인의 /private-jira와 /api/private-jira/status·connect·issues·callback·disconnect 총 6개 경로는 모두 404였습니다. 실제 Jira 데이터·토큰을 공개 환경에 등록하지 않았습니다.
+- 이 결과는 Codex의 배포 검증이며 사용자의 로컬 인수와 구분합니다. 이 근거 문서의 후속 push도 Git 자동 배포 Ready·공개 도메인·비공개 경로 차단을 확인하고 최종 SHA는 완료 보고에 제공합니다.

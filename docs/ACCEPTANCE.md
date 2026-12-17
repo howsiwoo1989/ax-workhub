@@ -331,3 +331,8 @@ PM-029 직접 진단 결과 검증 실패는 updated 필드였습니다. 실제 
 ### AC-029 / PM-031 사용자 검수·인수
 
 사용자 ‘검수 완료’와 UAT-024의 절차 7개 체크·실제 결과 완료·PM 직접 검수 완료·최종 인수 완료를 확인했습니다. 사용자가 직접 기록한 전체 조회·보고서·수정/복사·격리·해제 결과이며 Codex의 자동 실행으로 바꾸지 않습니다. 실제 검수 환경 상세는 미기재로 보존합니다. 토큰 자동 갱신·대량 부하·다른 브라우저·ROI는 추가로 검증하지 않았습니다. 공개 배포 결과는 DEPLOYMENT를 따릅니다.
+
+
+### AC-029 / PM-031 배포 전·공개 환경 검증
+
+최종 npm run typecheck·npm test 41건·Vercel preset npm run build 통과. 기능 커밋 0fbc240의 Git 자동 Production Ready·정확한 SHA·공개 도메인 일치와 Chromium 375/1440px 기존 Mock 회귀 통과를 확인했습니다. 실제 Jira 관련 비공개 경로 6개는 공개 환경에서 모두 404였습니다. 배포 ID·실행 근거는 DEPLOYMENT, 자동 원본은 evidence/deployment-pm031-results.json을 따릅니다. 사용자 로컬 인수는 UAT-024이며 공개 Jira 연동으로 확대하지 않습니다.
