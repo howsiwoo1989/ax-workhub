@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { assistantTemplates, assistantRequestSchema, createAssistantDraft, type AssistantRequest } from '~/shared/assistant'
+import { issuesResponseSchema, projectsResponseSchema, statusLabels, type Issue } from '~/shared/issues'
+useHead({ title: 'AI 어시스턴트 · AX WorkHub' })
+const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
+const request = reactive<AssistantRequest>({ template: 'check', project: '', tone: 'channel', memo: '' })
+const busy = ref(false)
+const progress = ref('')
+const error = ref('')
+const message = ref('')
+const draft = ref('')
+const evidence = ref<Issue[]>([])
+const generated = ref(false)
+const approved = ref(false)
+const snapshot = ref('')
+const dataAsOf = ref('')
+const editor = ref<HTMLTextAreaElement>()
+const changed = computed(() => generated.value && snapshot.value !== JSON.stringify(request))
+watch(request, () => { approved.value = false; message.value = '' })
+watch(draft, () => { approved.value = false; message.value = '' })
+const pause = () => new Promise(resolve => setTimeout(resolve, 300))
+async function generate() {
+  if (busy.value) return
+  if (draft.value && !window.confirm('다시 생성하면 수정한 초안이 새 초안으로 바뀝니다. 계속할까요?')) return
+  const parsed = assistantRequestSchema.safeParse(request)
+  if (!parsed.success) { error.value = '조건과 메모 길이(최대 200자)를 확인해 주세요.'; return }
+  busy.value = true; error.value = ''; message.value = ''; approved.value = false
+  try {
+    progress.value = '이슈 데이터를 확인하고 있어요'
+    const response = issuesResponseSchema.parse(await $fetch<unknown>('/api/issues', { retry: 0 }))
+    await pause()
+    progress.value = '초안을 정리하고 있어요'
+    await pause()
+    const result = createAssistantDraft(response.issues, parsed.data)
+    evidence.value = result.evidence; draft.value = result.draft
+    dataAsOf.value = response.dataAsOf; snapshot.value = JSON.stringify(request); generated.value = true
+    if (draft.value) { await nextTick(); editor.value?.focus() }
+  } catch { error.value = '이슈 데이터를 확인하지 못했어요. 다시 시도해 주세요. 기존 초안과 근거는 유지됩니다.' }
+  finally { busy.value = false; progress.value = '' }
+}
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(draft.value)
+    message.value = '초안을 복사했어요.'
+  } catch {
+    message.value = '복사하지 못했어요. 초안이 선택되면 직접 복사해 주세요.'
+    editor.value?.focus(); editor.value?.select()
+  }
+}
+</script>
+<template>
+  <div class="page-content assistant-page">
+    <div class="page-heading"><div><p class="eyebrow">AI Assistant</p><h1>AI 어시스턴트</h1><p class="page-description">업무를 고르고 조건만 선택하세요. 근거를 확인한 뒤 초안을 다듬을 수 있어요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · Mock</UBadge></div>
+    <p class="report-policy">합성 Mock 이슈로 초안을 만드는 시뮬레이션입니다. 실제 LLM API 호출·메시지 전송은 없어요. 담당자·상태를 추측하지 않으며, 입력과 확정 결과는 저장되지 않습니다. 실제 회사 정보나 인증정보는 입력하지 마세요.</p>
+    <form class="data-panel" :aria-busy="busy" @submit.prevent="generate">
+      <fieldset :disabled="busy"><legend>1. 어떤 업무를 도와드릴까요?</legend><div class="assistant-templates"><label v-for="item in assistantTemplates" :key="item.key" class="assistant-card" :class="{ selected: request.template === item.key }"><input v-model="request.template" type="radio" name="assistant-template" :value="item.key"><strong>{{ item.title }}</strong><span>{{ item.description }}</span></label></div></fieldset>
+      <fieldset :disabled="busy" class="assistant-conditions"><legend>2. 조건을 선택해 주세요</legend>
+        <label>대상 프로젝트<select v-model="request.project"><option value="">전체</option><option v-for="project in projects.data.value?.projects ?? []" :key="project.key" :value="project.key">{{ project.key }} · {{ project.name }}</option></select></label>
+        <label>톤 / 수신자<select v-model="request.tone"><option value="channel">팀 채널 공지용</option><option value="direct">담당자 1:1 리마인드용</option></select></label>
+        <label>한 줄 메모 (선택, 최대 200자)<input v-model="request.memo" maxlength="200" placeholder="예: 다음 회의 전에 확인 부탁드려요"></label>
+      </fieldset>
+      <p>1:1 초안도 수신자를 자동 지정하지 않아요. 미지정 이슈는 보낼 대상을 직접 확인해 주세요.</p>
+      <p v-if="projects.status.value === 'pending'" role="status">프로젝트를 확인하고 있어요.</p>
+      <div v-if="projects.error.value" role="alert">프로젝트를 불러오지 못했어요. <UButton type="button" color="neutral" variant="outline" @click="projects.refresh()">프로젝트 다시 불러오기</UButton></div>
+      <UButton type="submit" :loading="busy" :disabled="busy">{{ generated ? '다시 생성' : '초안 만들기' }}</UButton>
+      <p role="status" aria-live="polite">{{ progress }}</p><p v-if="error" role="alert">{{ error }}</p>
+    </form>
+    <p v-if="changed" role="status">조건이 바뀌었어요. 아래 결과는 이전 조건의 초안입니다. 다시 생성해 주세요.</p>
+    <section v-if="generated && !evidence.length" class="data-panel" aria-label="대상 이슈 없음"><h2>해당하는 이슈가 없어요</h2><p>선택한 프로젝트에 해당하는 이슈가 없어 초안을 만들지 않았습니다. 다른 프로젝트를 선택해 보세요.</p><UButton :disabled="busy" @click="request.project = ''; generate()">전체 프로젝트로 다시 만들기</UButton></section>
+    <div v-if="generated && evidence.length" class="assistant-review">
+      <section class="data-panel"><h2>참조한 원본 이슈 근거 · {{ evidence.length }}건</h2><p>Mock 데이터 기준 시각: {{ dataAsOf }} · 아래 updatedAt은 마지막 수정 시각입니다.</p><ul class="assistant-evidence"><li v-for="issue in evidence" :key="issue.key"><strong>{{ issue.key }} · {{ issue.summary }}</strong><p>상태: {{ statusLabels[issue.status] }} (원본: {{ issue.sourceStatus }}) · 담당자: {{ issue.assignee?.displayName ?? '미지정' }}</p><p>직무: {{ issue.discipline ?? '미분류' }} · updatedAt: <time :datetime="issue.updatedAt">{{ issue.updatedAt }}</time></p></li></ul></section>
+      <section class="data-panel"><h2>생성된 초안 · {{ approved ? '확정 완료' : '검토 필요' }}</h2><label for="assistant-draft">근거와 비교하고 직접 수정해 주세요</label><textarea id="assistant-draft" ref="editor" v-model="draft" :disabled="busy" rows="18" /><div class="assistant-actions"><UButton color="neutral" variant="outline" :disabled="busy || !draft.trim()" @click="copy">복사하기</UButton><UButton :disabled="busy || changed || !draft.trim() || approved" @click="() => { approved = true }">최종 승인(확정 완료)</UButton></div><p role="status" aria-live="polite">{{ message }} {{ approved ? '이 화면에서 확정했어요. 전송·저장은 하지 않았으며 수정하면 다시 검토해야 해요.' : '' }}</p></section>
+    </div>
+  </div>
+</template>
+<style scoped>
+.assistant-templates, .assistant-review { display: grid; gap: 1rem; }
+.assistant-page fieldset { border: 0; padding: 0; margin-bottom: 1.25rem; min-width: 0; }
+.assistant-page legend { font-weight: 700; margin-bottom: .75rem; }
+.assistant-card { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .5rem; border: 1px solid var(--ui-border); border-radius: .75rem; padding: 1rem; cursor: pointer; }
+.assistant-card.selected { border-color: var(--ui-primary); background: var(--ui-bg-elevated); }
+.assistant-card span { width: 100%; color: var(--ui-text-muted); }
+.assistant-conditions { display: grid; gap: 1rem; }
+.assistant-conditions label { display: grid; gap: .5rem; }
+.assistant-page select, .assistant-conditions input, .assistant-page textarea { width: 100%; min-width: 0; border: 1px solid var(--ui-border); border-radius: .5rem; padding: .65rem; background: var(--ui-bg); color: var(--ui-text); }
+.assistant-page textarea { margin: .75rem 0; resize: vertical; }
+.assistant-review > *, .assistant-card strong { min-width: 0; overflow-wrap: anywhere; }
+.assistant-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.assistant-evidence { list-style: none; padding: 0; }
+.assistant-evidence li { border-bottom: 1px solid var(--ui-border); padding: 1rem 0; }
+@media (min-width: 1024px) { .assistant-templates { grid-template-columns: repeat(3, minmax(0, 1fr)); } .assistant-review { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

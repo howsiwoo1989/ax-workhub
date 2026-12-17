@@ -154,3 +154,7 @@ p95는 nearest-rank이며 10회 페이지 표본에서는 최댓값입니다. �
 - TR-005 관련 기초 검사: 문서 언어·단일 주 제목·입력/버튼 이름·id 중복·오류 설명 참조·키보드·가로 넘침을 Mock Chromium 375/1440px에서 확인했습니다. TO 기준 월의 정상 상태에서 존재하지 않는 오류 설명을 참조하던 연결 한 곳은 조건부 처리로 보완했습니다. 스크린리더·대비·실기기·전체 접근성 표준 판정은 미검증이므로 TR-005 전체 종료로 기록하지 않습니다.
 - 통합 흐름과 재현 증거는 ACCEPTANCE PM-018 및 evidence/mvp-results.json을 따릅니다. 과거 TR-002 응답시간 원본과 실험 수치는 변경하지 않았습니다. TR-001 보류, TR-003 기술 부채, TR-004 응답 불변식 및 기타 미해결 위험은 기존 판단을 유지합니다. 운영 부하·ROI·외부 연동 성과를 추가로 측정하지 않았습니다.
 
+
+## PM-025 배포 전 검증 중 확인한 Windows 실행 한계
+
+npm run build는 종료 코드 0으로 완료됐으나 Windows·Node 22.17.1에서 node .output/server/index.mjs 실행 시 Nitro createRequire의 file:///_entry.js 경로가 ERR_INVALID_ARG_VALUE로 거부됐습니다. 로컬 프로덕션 서버 실행 통과로 기록하지 않습니다. 로컬 UI 검사는 별도 buildDir의 Nuxt 개발 서버에서 수행하며 실제 운영 대상인 Vercel의 Ready와 공개 URL 런타임은 별도 검증합니다. 이번 승인 범위에서 Nitro 런타임·의존성 변경은 수행하지 않습니다.
