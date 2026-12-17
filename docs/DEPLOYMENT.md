@@ -1,0 +1,73 @@
+# Vercel 공개 배포
+
+## 현재 상태
+
+- Production URL: https://ax-workhub-tau.vercel.app
+- Vercel 프로젝트: [howsiwoo/ax-workhub](https://vercel.com/howsiwoo/ax-workhub)
+- 최초 배포: 2026-12-17, 상태 Ready. 배포 ID: dpl_HZ4fvQFZ8cUyWsZ5vPycTeRapQZf.
+- 공개 주소의 루트 → /dashboard 이동, 주요 화면과 API의 로그인 없는 접근을 확인했습니다. 브라우저 검사 상세는 [배포 검증 근거](evidence/deployment-results.json)를 따릅니다.
+- GitHub 계정: howsiwoo1989. 신규 ax-workhub Private 저장소 연결은 GitHub 기기 로그인 승인 대기입니다. GitHub 자동 배포 연결이 완료된 것으로 기록하지 않습니다.
+- 기존 1~4단계 인수 승인은 유지합니다. 이번 공개 배포에 대한 PM 실환경 확인은 UAT-022에서 별도로 진행합니다.
+
+## 적용한 설정
+
+| 항목 | 설정 |
+| --- | --- |
+| Framework | Nuxt SSR·Nitro 서버 API, nuxt build 사용 |
+| Node.js | package.json과 lockfile에 22.x 지정 |
+| Root Directory | 프로젝트 루트 ./ |
+| Install / Build | Nuxt 자동 감지, npm lockfile·npm run build |
+| 환경변수 | Mock 서비스는 Jira·OpenAI 키 불필요 |
+| 소스 업로드 제외 | .vercelignore에서 .env·캐시·생성물·내부 문서·테스트·스크립트 제외 |
+| Git 제외 | .gitignore에서 .vercel/·.env*·캐시·빌드·검증 결과 제외 |
+
+Vercel의 Nuxt 지원을 사용하므로 임의의 정적 Output Directory나 SPA fallback rewrite를 추가하지 않았습니다. 서버 API가 필요하므로 nuxt generate로 바꾸지 않습니다. 플랫폼 연결 정보와 로그인 파일·토큰은 Git에 저장하지 않습니다. 현재 로컬 .env.local은 CLI가 만든 인증 관련 파일이며 출력·업로드하지 않습니다.
+
+## 재배포
+
+현재는 인증된 Vercel CLI로 소스를 업로드해 Production을 배포했습니다.
+
+```powershell
+cd C:\ATPM\ax-workhub
+npx vercel login
+npx vercel link --project ax-workhub --scope howsiwoo
+npx vercel deploy --prod --scope howsiwoo
+```
+
+이미 인증·연결된 경우 login과 link를 반복하지 않아도 됩니다. GitHub 연결이 완료되면 Production 브랜치 push에 따른 자동 배포 결과를 추가 확인합니다. 로컬 Git 초기화만으로 GitHub push나 자동 배포가 완료되는 것은 아닙니다.
+
+Vercel 어댑터의 로컬 빌드 확인:
+
+```powershell
+$env:AX_BUILD_DIR = '.cache/nuxt-vercel'
+$env:NITRO_PRESET = 'vercel'
+npm run build
+```
+
+일반 로컬 서버 빌드로 돌아갈 때는 해당 터미널의 NITRO_PRESET을 해제합니다. 실제 검증 실행에 사용한 Vercel CLI는 69.4.0입니다. CLI의 캐시는 프로젝트 의존성에 추가하지 않았습니다.
+
+## 공개 주소 검증
+
+```powershell
+$env:DEPLOYMENT_BASE_URL = 'https://ax-workhub-tau.vercel.app'
+npm run test:deployment
+```
+
+검사는 인증 상태를 공유하지 않는 Chromium 컨텍스트로 375·1440px 화면, 주요 페이지/API, 보고서 생성·서식 클립보드·기본 양식 저장/보고서 소멸·원본 불변을 확인합니다. 다우오피스 실제 편집기나 실기기 검사·전체 보안 인증은 아닙니다.
+
+- 실제 휴대전화·시크릿 창에서 Production URL을 확인합니다. 방문자에게 제공할 주소는 위 Production 도메인입니다.
+- 개별 배포 URL은 Vercel 인증 보호 대상일 수 있습니다. Production 도메인의 공개 접근은 별도로 확인했으며 Preview 보호를 일괄 해제하지 않았습니다.
+- 미해결 의존성 감사 16건과 기존 경고는 TECHNICAL_REVIEW에 남아 있습니다. 실제 공격 가능성을 해결한 배포나 운영 보안 승인으로 확대하지 않습니다.
+- 실제 Jira·회사 자료·계정·API Key는 이 공개 Mock 환경에 등록하지 않았습니다. 향후 실연동은 접근 권한과 환경 분리를 먼저 설계합니다.
+- 브라우저 양식은 배포 도메인별 localStorage에 저장됩니다. localhost에서 저장한 양식은 공개 도메인에 자동 복사되지 않습니다.
+
+## PM 확인
+
+실제 기기·브라우저·날짜·결과 및 배포 인수는 [UAT_REPORT](UAT_REPORT.md)의 UAT-022에 기록합니다. Codex 브라우저 결과와 사용자 직접 검수를 분리합니다.
+
+## 공식 참고
+
+- [Nuxt on Vercel](https://vercel.com/docs/frameworks/full-stack/nuxt)
+- [Node.js 버전과 engines 설정](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+- [Vercel CLI 배포](https://vercel.com/docs/cli/deploying-from-cli)
+- [Git 배포 연결](https://vercel.com/docs/git)

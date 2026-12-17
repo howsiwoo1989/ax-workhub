@@ -1,0 +1,84 @@
+# AX WorkHub
+
+공개 Mock 서비스: **https://ax-workhub-tau.vercel.app** · 배포·GitHub 연결 상태는 [DEPLOYMENT](docs/DEPLOYMENT.md)를 따릅니다.
+
+Mock 업무를 대시보드·프로젝트 목록과 주간 보고서로 정리하는 업무 워크스페이스입니다. 공통 월 TO 표·전주/금주 본문·특이사항·비고를 검토하고 서식·일반 텍스트·Markdown으로 복사할 수 있습니다. Vercel 공개 Mock 배포를 완료했으며 실제 Jira·제품 LLM은 연결하지 않았습니다.
+
+UAT-020은 통과·검수 완료·항목 승인·수정 요청 없음입니다. 4단계 통합 검증 결과와 한계는 [ACCEPTANCE](docs/ACCEPTANCE.md)의 PM-018 절, PM 직접 판단은 [UAT_REPORT](docs/UAT_REPORT.md)를 따릅니다. 3단계 최종 인수는 PM-020에서 승인됐으며 이전 보류 이력은 PM_LOG에 보존합니다.
+
+UAT-021도 통과·검수 완료·4단계 인수 승인·수정 요청 없음으로 확인했습니다(PM-019). 이는 Mock MVP의 검수 결과이며 실제 Jira·운영 배포·보안 위험 해소 승인을 뜻하지 않습니다.
+
+## 실행
+
+Node 22.17.1 / npm 10.9.2에서 검증합니다. Nuxt 3·TypeScript·Nuxt UI·Tailwind·Pinia·Nitro·Zod·Chart.js·markdown-it을 사용합니다.
+
+```powershell
+cd C:\ATPM\ax-workhub
+npm ci
+npm run dev
+```
+
+기본 주소는 http://127.0.0.1:3000 이며 /는 /dashboard로 이동합니다. 포트가 사용 중이면 실행 로그의 주소를 확인하세요. 현재는 .env·Jira 계정·API Key 없이 동작하며 업무 데이터와 기준 시각은 고정 Mock입니다.
+
+## 사용 순서
+
+1. **대시보드·프로젝트:** 프로젝트를 선택해 업무 건수·상태·담당자와 목록을 확인합니다. 두 화면의 프로젝트 선택은 유지됩니다. LAB은 빈 결과 예시입니다.
+2. **주간 보고서 → 반복 사용할 TO 기본 양식:** 제목과 각 행의 구분·직무/등급/역할·업무 내용·TO를 모두 채우고 저장합니다. 공백만 있는 값은 사용할 수 없습니다. TO는 비음수·소수 둘째 자리까지이며 0은 직접 입력합니다. 실제 회사 자료·인증정보는 사용하지 않습니다.
+3. **기간·프로젝트 선택 → 생성:** 전주·금주 시작/종료일을 설정합니다. 전주 종료일은 금주 시작일보다 빨라야 합니다. 보고서 프로젝트 선택은 목록 필터와 별개이며 선택하지 않으면 전체입니다.
+4. **검토·수정:** 생성 근거의 업무 키·제외 수를 확인합니다. 공통 TO는 상단에 한 번 표시되며 기준 월은 업무 조회 기간과 별개입니다. 본문은 Markdown 편집에서, TO와 하단 특이사항·비고는 별도 입력란에서 수정합니다. 복사할 때 세 영역을 합칩니다.
+5. **복사·붙여넣기:** ‘서식 복사’를 다우오피스 업무보고의 새 초안에 붙여넣고 표·제목·줄바꿈을 확인합니다. ‘일반 텍스트 복사’는 병합·강조 없이 내용을 전달합니다. ‘Markdown 복사’는 TO를 평면 표로 포함합니다. 빈 비고는 ‘없음’으로 표시합니다.
+6. **오류·재생성:** 서식 복사 실패 시 일반 텍스트로 대체하고, 전체 복사가 실패하면 선택된 전체 출력에서 직접 복사합니다. 필수값 누락 시 저장·생성 또는 복사가 제한됩니다. 수정한 초안의 재생성은 확인창을 거치며 취소·생성 실패 시 유지됩니다. 생성 성공 시 표는 기본 양식에서 다시 만들고 비고는 비우며 선택 월은 유지합니다.
+
+### 저장과 데이터 기준
+
+- 기본 양식만 이 브라우저 localStorage에 저장합니다. 과거 양식의 빈칸은 입력을 보존해 읽고 보완을 요구합니다. 사용자·탭·기기 동기화나 월별 이력 저장은 없습니다.
+- 보고서 본문·TO 수정·기준 월·비고는 화면 이동 시 유지되고 새로고침하면 사라집니다. 보고서 표를 수정해도 저장한 기본 양식과 원본 업무는 바뀌지 않습니다.
+- 기간은 한국 시간의 updatedAt 기준입니다. 과거 상태·실제 완료일·주간 계획을 복원하지 않으며 ‘완료담당’은 현재 이슈 담당자입니다. 미지정과 알 수 없는 상태를 추정하지 않습니다.
+
+재현용 예시: 전주 2026-12-07~13, 금주 2026-12-14~20, 전체 프로젝트를 선택하면 전주 WEB-1과 금주 나머지 5개 업무가 생성됩니다. WEB만 선택하면 전주 WEB-1, 금주 WEB-2·WEB-3입니다. 기본 양식에는 가상 데이터를 입력하세요.
+
+## 통합 검증 재현
+
+```powershell
+npm run typecheck
+$env:AX_BUILD_DIR = '.cache/nuxt-build'
+npm run build
+$env:HOST = '127.0.0.1'
+$env:PORT = '3010'
+node .output/server/index.mjs
+```
+
+별도 터미널에서 실행합니다. AX_BUILD_DIR는 개발 서버와 빌드 생성 파일 충돌을 피합니다.
+
+```powershell
+npx playwright install chromium
+$env:LAYOUT_BASE_URL = 'http://127.0.0.1:3010'
+npm run test:mvp
+```
+
+test:mvp는 규칙 단위 검사 → 기존 메뉴/업무/보고서/TO 회귀 → 전체 화면 흐름 및 접근성 기초 구조 검사를 순차 실행합니다. 375·1440px Chromium을 사용하며 실행 결과는 [mvp-results.json](docs/evidence/mvp-results.json), 스크린샷은 test-results에 저장합니다. 이 명령은 PM 검수 선택을 변경하지 않습니다.
+
+개별 검사: `npm test`, `npm run test:layout`, `npm run test:issues`, `npm run test:reports`, `npm run test:to`. 과거 TR-002 측정은 `node docs/evidence/measure-uat.mjs`이며 운영 성능 측정과 다릅니다. 상세 자동 결과를 이 문서에 반복 저장하지 않습니다.
+
+## 알려진 한계
+
+- 검증 환경은 로컬 Mock·Chromium입니다. Safari·Firefox·실기기·스크린리더·전체 접근성 표준 준수는 미검증입니다.
+- 다우오피스 붙여넣기는 UAT-020의 PM 체크로 통과했으며 자동 통합 검사는 브라우저 클립보드까지입니다. 환경별 편집기 필터링 결과는 직접 확인해야 합니다.
+- 클립보드 API는 HTTPS 또는 localhost 등 보안 컨텍스트와 브라우저 권한이 필요합니다. 저장 공간 차단·삭제 시 기본 양식 저장/복원이 제한됩니다.
+- npm 감사의 기존 취약점과 Zod 빌드 주석 경고는 남아 있습니다. 최신 감사·보안 리스크는 [TECHNICAL_REVIEW](docs/TECHNICAL_REVIEW.md), 검증 범위는 ACCEPTANCE를 따릅니다. 보안 전체 합격·운영 준비 완료를 의미하지 않습니다.
+- 실제 Jira·인증·제품 LLM·외부 배포·대량 운영 부하·시간 절감·ROI는 검증하거나 측정하지 않았습니다.
+
+## 프로젝트 문서
+
+| 목적 | 기준 문서 |
+| --- | --- |
+| 직접 검수 절차·PM 체크 | [UAT_REPORT](docs/UAT_REPORT.md) |
+| 요구 추적·인수 기준·자동 결과 | [ACCEPTANCE](docs/ACCEPTANCE.md) |
+| 요구·단계·우선순위 | [PRD](docs/PRD.md), [ROADMAP](docs/ROADMAP.md) |
+| 판단·승인 이력과 D001~D015 | [PM_LOG](docs/PM_LOG.md), [DECISIONS](docs/DECISIONS.md) |
+| 구조·기술 문제·리스크 | [ARCHITECTURE](docs/ARCHITECTURE.md), [TECHNICAL_REVIEW](docs/TECHNICAL_REVIEW.md) |
+| KPI·ROI·AI 평가 | [METRICS](docs/METRICS.md) |
+| 면접 답변·내 메모 | [INTERVIEW](docs/INTERVIEW.md) |
+| 공개 URL 준비 | [DEPLOYMENT](docs/DEPLOYMENT.md) |
+
+작업 원칙은 [AGENTS.md](AGENTS.md)를 따릅니다. BACKLOG·RISK_REGISTER·AI_EVALUATION은 기준 문서로 통합한 링크 안내이며 사용자 체크와 기존 설계 기록은 보존합니다.

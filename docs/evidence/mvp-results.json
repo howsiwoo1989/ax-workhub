@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "startedAt": "2026-12-17T04:51:09.557Z",
+  "completedAt": "2026-12-17T04:51:54.054Z",
+  "baseURL": "http://127.0.0.1:3010",
+  "node": "v22.17.1",
+  "platform": "win32",
+  "browser": "160.0.8195.19",
+  "widths": [
+    375,
+    1440
+  ],
+  "checks": [
+    {
+      "name": "규칙 단위 검사",
+      "status": "passed"
+    },
+    {
+      "name": "기존 layout 회귀",
+      "status": "passed"
+    },
+    {
+      "name": "기존 issues 회귀",
+      "status": "passed"
+    },
+    {
+      "name": "기존 reports 회귀",
+      "status": "passed"
+    },
+    {
+      "name": "기존 to-tables 회귀",
+      "status": "passed"
+    },
+    {
+      "name": "전체 업무 흐름·접근성 기초 375px",
+      "status": "passed"
+    },
+    {
+      "name": "전체 업무 흐름·접근성 기초 1440px",
+      "status": "passed"
+    }
+  ],
+  "status": "passed",
+  "limits": [
+    "로컬 Mock·Chromium 검증",
+    "실제 Jira·다우오피스·운영 성능·ROI 검증 아님",
+    "전체 접근성 표준 준수 판정 아님"
+  ]
+}

@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { projectsResponseSchema } from '~/shared/issues'
+import { weeklyRequestSchema, weeklyResponseSchema, type WeeklyRequest } from '~/shared/reports'
+import { renderWeeklyDocument, exportReportMarkdown, remarksSchema, toMonthSchema, toTableDraftSchema, toTableSchema, toTableValidationMessages, TO_STORAGE_KEY } from '~/shared/to-table'
+useHead({ title: '주간 보고서 · AX WorkHub' })
+const store = useReportStore()
+const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
+const busy = ref(false)
+const copyBusy = ref(false)
+const errorMessage = ref('')
+const copyMessage = ref('')
+const validation = computed(() => weeklyRequestSchema.safeParse(store.request))
+const validationMessages = computed(() => validation.value.success ? [] : [...new Set(validation.value.error.issues.map(issue => issue.message))])
+const documentValid = computed(() => toTableSchema.safeParse(store.table).success && toMonthSchema.safeParse(store.month).success && remarksSchema.safeParse(store.remarks).success)
+const preview = computed(() => documentValid.value ? renderWeeklyDocument(store.markdown, store.table, store.month, store.remarks) : '<p>TO 입력·기준 월·비고 길이를 확인하세요.</p>')
+const templateMessage = ref('')
+const templateValid = computed(() => toTableSchema.safeParse(store.template).success)
+const templateErrors = computed(() => toTableValidationMessages(store.template))
+const previewElement = ref<HTMLElement>()
+const fallbackText = ref('')
+const fallbackEditor = ref<HTMLTextAreaElement>()
+watch(() => [store.markdown, store.table, store.month, store.remarks], () => {
+  fallbackText.value = ''; copyMessage.value = ''
+}, { deep: true })
+onMounted(() => {
+  try {
+    const saved = localStorage.getItem(TO_STORAGE_KEY)
+    if (saved) {
+      store.template = toTableDraftSchema.parse(JSON.parse(saved))
+      if (!toTableSchema.safeParse(store.template).success) templateMessage.value = '저장된 양식의 필수 항목을 채워 주세요. 입력값은 유지했습니다.'
+    }
+  } catch { templateMessage.value = '저장된 기본 양식을 읽지 못했습니다. 빈 양식을 사용합니다.' }
+})
+function saveTemplate() {
+  const parsed = toTableSchema.safeParse(store.template)
+  if (!parsed.success) { templateMessage.value = 'TO 입력을 확인하세요.'; return }
+  try { localStorage.setItem(TO_STORAGE_KEY, JSON.stringify(parsed.data)); templateMessage.value = '이 브라우저에 기본 양식을 저장했습니다.' }
+  catch { templateMessage.value = '저장하지 못했습니다. 현재 화면의 양식은 유지됩니다.' }
+}
+async function copyReport(rich: boolean) {
+  if (copyBusy.value || !documentValid.value) return
+  copyBusy.value = true; copyMessage.value = ''; fallbackText.value = ''
+  const text = previewElement.value?.innerText ?? ''
+  try {
+    if (rich && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([preview.value], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })])
+        copyMessage.value = '서식을 포함한 보고서를 복사했습니다. 붙여넣은 표를 확인하세요.'
+        return
+      } catch { /* 일반 텍스트 복사로 재시도합니다. */ }
+    }
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+    await navigator.clipboard.writeText(text)
+    copyMessage.value = rich ? '서식 복사를 사용할 수 없어 일반 텍스트로 복사했습니다.' : '일반 텍스트를 복사했습니다.'
+  } catch {
+    copyMessage.value = '복사하지 못했습니다. 아래 일반 텍스트를 선택해 직접 복사하세요.'
+    fallbackText.value = text
+    await nextTick(); fallbackEditor.value?.focus(); fallbackEditor.value?.select()
+  } finally { copyBusy.value = false }
+}
+const confirmOpen = ref(false)
+const pendingRequest = ref<WeeklyRequest | null>(null)
+const editor = ref<HTMLTextAreaElement>()
+const focusEditor = () => { editor.value?.focus(); editor.value?.select() }
+const periods = [{ key: 'previous', label: '전주업무' }, { key: 'current', label: '금주업무' }] as const
+const changedConditions = computed(() => store.report && store.generatedRequest && JSON.stringify(store.request) !== store.generatedRequest)
+async function generate(request: WeeklyRequest) {
+  if (busy.value) return
+  busy.value = true
+  errorMessage.value = ''; copyMessage.value = ''
+  try {
+    const response = await $fetch<unknown>('/api/reports/weekly', { method: 'POST', body: request, retry: 0 })
+    store.accept(weeklyResponseSchema.parse(response), request)
+  } catch { errorMessage.value = '보고서를 생성하지 못했습니다. 조건과 연결 상태를 확인하고 다시 시도해 주세요. 기존 초안은 유지됩니다.' }
+  finally { busy.value = false }
+}
+function requestGeneration() {
+  if (busy.value) return
+  if (!toTableSchema.safeParse(store.template).success) { templateMessage.value = 'TO 기본 양식의 입력을 확인하세요.'; return }
+  const parsed = weeklyRequestSchema.safeParse(store.request)
+  if (!parsed.success) return
+  const request = structuredClone(parsed.data)
+  if (store.dirty) { pendingRequest.value = request; confirmOpen.value = true }
+  else void generate(request)
+}
+function confirmGeneration() {
+  const request = pendingRequest.value
+  confirmOpen.value = false; pendingRequest.value = null
+  if (request) void generate(request)
+}
+function restoreFocus() { pendingRequest.value = null; document.getElementById('report-generate')?.focus() }
+function cancelGeneration() { confirmOpen.value = false }
+async function copyMarkdown() {
+  if (copyBusy.value) return
+  copyBusy.value = true; copyMessage.value = ''; fallbackText.value = ''
+  if (!documentValid.value) { copyBusy.value = false; copyMessage.value = 'TO 입력·기준 월·비고 길이를 확인하세요.'; return }
+  const text = exportReportMarkdown(store.markdown, store.table, store.month, store.remarks)
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+    await navigator.clipboard.writeText(text)
+    copyMessage.value = '편집한 Markdown을 복사했습니다.'
+  } catch {
+    copyMessage.value = '복사하지 못했습니다. 아래 Markdown을 선택해 직접 복사하세요.'
+    fallbackText.value = text
+    await nextTick(); fallbackEditor.value?.focus(); fallbackEditor.value?.select()
+  } finally { copyBusy.value = false }
+}
+</script>
+<template>
+  <div class="page-content report-page">
+    <div class="page-heading"><div><p class="eyebrow">Weekly Report</p><h1>주간 보고서</h1><p class="page-description">기간별 업무를 검토·수정하고 서식 또는 일반 텍스트로 복사하세요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · Mock</UBadge></div>
+    <p class="report-policy">한국 시간 기준 마지막 수정일(updatedAt)로 구분합니다. 과거 상태·실제 완료일·주간 계획을 의미하지 않습니다. 완료담당은 현재 이슈 담당자이며 실제 완료 행위자와 다를 수 있습니다.</p>
+    <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>기본 양식만 이 브라우저에 저장합니다. 보고서에서는 월 기준 공통 표 한 개로 사용합니다. 실제 회사 데이터·인증정보는 입력하지 마세요.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">기본 양식 저장</UButton><p role="status">{{ templateMessage }}</p></details>
+    <form class="data-panel report-form" :aria-busy="busy" @submit.prevent="requestGeneration">
+      <div class="report-periods"><fieldset v-for="period in periods" :key="period.key" :disabled="busy"><legend>{{ period.label }}</legend><div class="report-date-row"><label :for="`${period.key}-start`">시작일<input :id="`${period.key}-start`" v-model="store.request[period.key].startDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label><label :for="`${period.key}-end`">종료일<input :id="`${period.key}-end`" v-model="store.request[period.key].endDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label></div></fieldset></div>
+      <fieldset class="report-projects" :disabled="busy || projects.status.value === 'pending'"><legend>프로젝트 <small>선택하지 않으면 전체</small></legend><label v-for="project in projects.data.value?.projects ?? []" :key="project.key"><input v-model="store.request.projectKeys" type="checkbox" :value="project.key">{{ project.name }}</label></fieldset>
+      <p v-if="projects.status.value === 'pending'" role="status">프로젝트를 불러오는 중입니다.</p>
+      <div v-if="projects.error.value" role="alert"><p>프로젝트 목록을 불러오지 못했습니다.</p><UButton type="button" color="neutral" variant="outline" @click="projects.refresh()">프로젝트 다시 불러오기</UButton></div>
+      <div id="report-validation" aria-live="polite"><p v-for="message in validationMessages" :key="message" class="report-error">{{ message }}</p></div>
+      <div v-if="!templateValid" role="alert" class="report-error"><p>TO 기본 양식의 필수 항목을 채운 뒤 보고서를 생성하세요.</p><ul><li v-for="(message, index) in templateErrors" :key="index">{{ message }}</li></ul></div>
+      <div class="report-actions"><UButton id="report-generate" type="submit" class="refresh-button" :disabled="busy || !templateValid || !validation.success || Boolean(projects.error.value) || projects.status.value === 'pending'" :loading="busy">{{ busy ? '보고서 생성 중' : '보고서 생성' }}</UButton><span v-if="store.dirty">수정된 초안이 있습니다.</span></div>
+      <p v-if="busy" role="status" aria-live="polite">보고서를 생성하는 중입니다. 기존 초안은 결과가 준비될 때까지 유지됩니다.</p>
+      <p v-if="errorMessage" role="alert" class="report-error">{{ errorMessage }}</p>
+    </form>
+    <template v-if="store.report">
+      <p v-if="changedConditions" class="report-policy" role="status">선택 조건이 생성 당시와 다릅니다. 아래 결과와 근거는 생성 당시 조건을 기준으로 합니다.</p>
+      <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">Mock 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 기간 제외 {{ store.report.periodExcludedCount }}건 (총 제외 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
+      <section class="data-panel"><h2>월 기준 공통 TO 표</h2><p>보고서 상단에 한 번 표시합니다. 기준 월은 TO 표에만 적용되며 전주·금주 업무 조회 기간은 바꾸지 않습니다. 월별 이력은 저장하지 않습니다.</p><label class="report-month">TO 기준 월<input id="to-month" v-model="store.month" type="month" required :disabled="busy" :aria-invalid="!toMonthSchema.safeParse(store.month).success" :aria-describedby="!toMonthSchema.safeParse(store.month).success ? 'to-month-error' : undefined"></label><p v-if="!toMonthSchema.safeParse(store.month).success" id="to-month-error" role="alert">TO 기준 월을 선택하세요.</p><ToTableEditor v-model="store.table" label="공통 TO" :disabled="busy" /></section>
+      <div class="report-actions"><UButton :disabled="busy || copyBusy || !documentValid" @click="copyReport(true)">서식 복사</UButton><UButton color="neutral" variant="outline" :disabled="busy || copyBusy || !documentValid" @click="copyReport(false)">일반 텍스트 복사</UButton></div>
+      <textarea v-if="fallbackText" ref="fallbackEditor" v-model="fallbackText" aria-label="직접 복사용 텍스트" readonly class="copy-fallback" />
+      <div class="report-editor-grid">
+        <section class="data-panel"><div class="report-editor-heading"><h2><label for="report-markdown">Markdown 편집</label></h2><UButton color="neutral" variant="outline" :disabled="busy || copyBusy || !documentValid" :loading="copyBusy" @click="copyMarkdown">Markdown 복사</UButton></div><p id="report-draft-note" class="source-note">초안은 화면 이동 시 유지되지만 새로고침하면 사라집니다. 편집은 원본 업무를 변경하지 않습니다.</p><textarea id="report-markdown" ref="editor" v-model="store.markdown" :disabled="busy" aria-describedby="report-draft-note" spellcheck="false" /><p v-if="copyMessage" role="status" aria-live="polite">{{ copyMessage }}</p><UButton type="button" color="neutral" variant="ghost" @click="focusEditor">편집 내용 전체 선택</UButton></section>
+        <section class="data-panel"><h2 id="report-preview-title">미리보기</h2><p class="source-note">HTML 실행과 외부 이미지 로딩은 허용하지 않습니다.</p><div ref="previewElement" class="report-preview" role="region" aria-labelledby="report-preview-title" v-html="preview" /></section>
+      </div>
+      <section class="data-panel report-remarks"><h2><label for="report-remarks">특이사항·비고</label></h2><p id="report-remarks-note" class="source-note">이번 주의 특이사항과 비고를 작성하세요. 보고서 맨 아래에 입력한 줄바꿈을 유지해 표시합니다. 새로 생성하면 비워집니다.</p><textarea id="report-remarks" v-model="store.remarks" :disabled="busy" maxlength="10000" aria-describedby="report-remarks-note" rows="5" /><p class="source-note">{{ store.remarks.length.toLocaleString('ko-KR') }} / 10,000자</p></section>
+    </template>
+    <section v-else class="workspace-message"><h2>아직 생성한 보고서가 없습니다.</h2><p>전주·금주 기간과 프로젝트를 선택한 뒤 보고서를 생성하세요.</p></section>
+    <UModal v-model:open="confirmOpen" title="수정한 초안을 덮어쓸까요?" description="새 보고서를 생성하면 현재 편집 내용이 교체됩니다. 취소하면 초안이 유지됩니다." @after:leave="restoreFocus"><template #body><div class="report-actions"><UButton color="neutral" variant="outline" @click="cancelGeneration">취소</UButton><UButton @click="confirmGeneration">덮어쓰고 생성</UButton></div></template></UModal>
+  </div>
+</template>

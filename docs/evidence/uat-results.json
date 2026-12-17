@@ -1,0 +1,419 @@
+{
+  "date": "2026-12-16T06:42:16.368Z",
+  "node": "v22.17.1",
+  "baseURL": "http://127.0.0.1:3010",
+  "environment": "Windows / local production / fixed Mock / no CPU or network throttling",
+  "api": {
+    "/api/projects": {
+      "samples": [
+        9.84,
+        4.49,
+        4.67,
+        5.87,
+        5.33,
+        5.52,
+        6.58,
+        5.61,
+        4.62,
+        5.27,
+        3.32,
+        3.38,
+        2.96,
+        2.77,
+        3.52,
+        2.8,
+        3.37,
+        2.15,
+        1.88,
+        1.88
+      ],
+      "min": 1.879099999999994,
+      "median": 3.520999999999958,
+      "p95": 6.582599999999957,
+      "max": 9.837999999999965
+    },
+    "/api/issues": {
+      "samples": [
+        3.79,
+        2.8,
+        2.13,
+        2.36,
+        2.03,
+        3.13,
+        2.95,
+        2.72,
+        1.95,
+        2.17,
+        1.93,
+        1.8,
+        3.27,
+        2.71,
+        2.3,
+        2.22,
+        1.98,
+        2.43,
+        2.78,
+        2.81
+      ],
+      "min": 1.7989000000000033,
+      "median": 2.355699999999956,
+      "p95": 3.2743000000000393,
+      "max": 3.7929000000000315
+    },
+    "/api/dashboard": {
+      "samples": [
+        2.78,
+        2.31,
+        1.77,
+        1.8,
+        3.76,
+        3.59,
+        2.96,
+        2.74,
+        1.93,
+        2.21,
+        3.5,
+        3.13,
+        2.78,
+        2.27,
+        1.6,
+        1.49,
+        1.78,
+        3.18,
+        2.89,
+        2.59
+      ],
+      "min": 1.4925000000000637,
+      "median": 2.594100000000026,
+      "p95": 3.586999999999989,
+      "max": 3.7554999999999836
+    }
+  },
+  "pages": {
+    "/dashboard": {
+      "samples": [
+        253.77,
+        226.73,
+        240.78,
+        223.55,
+        231.78,
+        213.49,
+        225.83,
+        252.64,
+        234.56,
+        225.3
+      ],
+      "min": 213.4949999999999,
+      "median": 226.72990000000004,
+      "p95": 253.76959999999997,
+      "max": 253.76959999999997,
+      "clientApiRequests": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "note": "Fresh browser context for each run; server remains warm. API calls during SSR are not browser resource entries."
+    },
+    "/projects": {
+      "samples": [
+        197.37,
+        210.02,
+        204.89,
+        195.94,
+        203.27,
+        191.83,
+        194.28,
+        191.84,
+        200.56,
+        190.7
+      ],
+      "min": 190.69540000000052,
+      "median": 195.9431999999997,
+      "p95": 210.02019999999993,
+      "max": 210.02019999999993,
+      "clientApiRequests": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "note": "Fresh browser context for each run; server remains warm. API calls during SSR are not browser resource entries."
+    }
+  },
+  "failures": [
+    {
+      "page": "/projects",
+      "api": "/api/projects",
+      "mode": "delayed",
+      "injectedDelayMs": 800,
+      "observedMs": 889.2258999999995,
+      "result": {
+        "rows": 6
+      },
+      "responses": [
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "page": "/projects",
+      "api": "/api/projects",
+      "mode": "http500",
+      "injectedDelayMs": 0,
+      "observedMs": 64.6327999999994,
+      "result": {
+        "alert": "업무 데이터를 불러오지 못했습니다.\n\n잠시 후 다시 시도해 주세요.\n\n다시 시도",
+        "rows": 0,
+        "recovered": true
+      },
+      "responses": [
+        {
+          "path": "/api/projects",
+          "status": 500
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        },
+        {
+          "path": "/api/projects",
+          "status": 500
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "page": "/projects",
+      "api": "/api/issues",
+      "mode": "delayed",
+      "injectedDelayMs": 800,
+      "observedMs": 890.2046000000009,
+      "result": {
+        "rows": 6
+      },
+      "responses": [
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "page": "/projects",
+      "api": "/api/issues",
+      "mode": "http500",
+      "injectedDelayMs": 0,
+      "observedMs": 50.88719999999921,
+      "result": {
+        "alert": "업무 데이터를 불러오지 못했습니다.\n\n잠시 후 다시 시도해 주세요.\n\n다시 시도",
+        "rows": 0,
+        "recovered": true
+      },
+      "responses": [
+        {
+          "path": "/api/issues",
+          "status": 500
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 500
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "page": "/projects",
+      "api": "/api/dashboard",
+      "mode": "delayed",
+      "injectedDelayMs": 800,
+      "observedMs": 904.8316999999988,
+      "result": {
+        "rows": 6
+      },
+      "responses": [
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "page": "/projects",
+      "api": "/api/dashboard",
+      "mode": "http500",
+      "injectedDelayMs": 0,
+      "observedMs": 60.77269999999953,
+      "result": {
+        "alert": "업무 데이터를 불러오지 못했습니다.\n\n잠시 후 다시 시도해 주세요.\n\n다시 시도",
+        "rows": 0,
+        "recovered": true
+      },
+      "responses": [
+        {
+          "path": "/api/dashboard",
+          "status": 500
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 500
+        },
+        {
+          "path": "/api/projects",
+          "status": 200
+        },
+        {
+          "path": "/api/issues",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "snapshot": {
+    "ALL": {
+      "counts": {
+        "total": 6,
+        "todo": 1,
+        "in_progress": 2,
+        "done": 2,
+        "unknown": 1
+      },
+      "issueKeys": [
+        "HUB-1",
+        "HUB-2",
+        "HUB-3",
+        "WEB-1",
+        "WEB-2",
+        "WEB-3"
+      ],
+      "dataAsOf": "2026-12-16T03:00:00.000Z"
+    },
+    "HUB": {
+      "counts": {
+        "total": 3,
+        "todo": 1,
+        "in_progress": 1,
+        "done": 1,
+        "unknown": 0
+      },
+      "issueKeys": [
+        "HUB-1",
+        "HUB-2",
+        "HUB-3"
+      ],
+      "dataAsOf": "2026-12-16T03:00:00.000Z"
+    },
+    "WEB": {
+      "counts": {
+        "total": 3,
+        "todo": 0,
+        "in_progress": 1,
+        "done": 1,
+        "unknown": 1
+      },
+      "issueKeys": [
+        "WEB-1",
+        "WEB-2",
+        "WEB-3"
+      ],
+      "dataAsOf": "2026-12-16T03:00:00.000Z"
+    },
+    "LAB": {
+      "counts": {
+        "total": 0,
+        "todo": 0,
+        "in_progress": 0,
+        "done": 0,
+        "unknown": 0
+      },
+      "issueKeys": [],
+      "dataAsOf": "2026-12-16T03:00:00.000Z"
+    }
+  },
+  "browser": "160.0.8195.19",
+  "result": "PASS"
+}
