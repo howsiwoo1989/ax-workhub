@@ -102,3 +102,10 @@ Markdown은 raw HTML을 계속 차단합니다. 출력 순서는 기준 월·공
 
 PM-016 필수 검증: 저장값 읽기는 `toTableDraftSchema`로 구조·형식을 확인하고 과거 빈칸을 보존합니다. 저장·생성·렌더링·복사는 `toTableSchema`로 제목·모든 행의 항목·한 행 이상을 검증합니다. 공백만 있는 필수값을 거부하되 원문을 자동 수정하지 않습니다. ToTableEditor는 같은 오류를 행별 안내 및 required·aria-invalid·aria-describedby에 연결합니다. UI 비활성화와 별도로 저장·생성·출력 함수의 실행 경로에서도 검증합니다. API에는 TO 입력이 없으므로 서버 계약은 변경하지 않았습니다.
 
+
+
+## LOCAL 로컬 전용 MCP 경계 — PM-027
+
+/private-jira → /api/private-jira/* → 세션별 MCP Client/OAuth provider → Atlassian MCP → LOCAL 구조를 추가했습니다. 기존 API는 Mock을 유지합니다. 로컬 화면은 전역 Pinia와 영구 저장을 사용하지 않으며 클라이언트 준비 후 조회합니다. shared/private-jira.ts에서 응답을 최소 필드로 검증·정규화하고 shared/issues.ts·reports.ts의 결정적 함수를 재사용합니다.
+
+서버 미들웨어는 개발 모드·AX_PRIVATE_JIRA=1·비Vercel/CI·로컬 Host/Origin을 검사합니다. HttpOnly SameSite=Lax 쿠키로 메모리 세션을 찾고 OAuth state·PKCE와 10분 인증 시간 제한을 적용합니다. 세션은 30분 만료되며 해제 시 토큰·스냅샷을 제거합니다. 공개 페이지·Nuxt SSR payload에는 업무 데이터가 들어가지 않습니다. 상세 경계와 미검증은 JIRA_PRIVATE_INTEGRATION을 따릅니다.

@@ -111,3 +111,18 @@ test:mvp는 규칙 단위 검사 → 기존 메뉴/업무/보고서/TO 회귀 �
 | 공개 URL 준비 | [DEPLOYMENT](docs/DEPLOYMENT.md) |
 
 작업 원칙은 [AGENTS.md](AGENTS.md)를 따릅니다. BACKLOG·RISK_REGISTER·AI_EVALUATION은 기준 문서로 통합한 링크 안내이며 사용자 체크와 기존 설계 기록은 보존합니다.
+
+
+## LOCAL 비공개 로컬 연동
+
+기존 공개 사이트는 Mock을 유지합니다. 개인 PC에서 다음 명령을 실행한 뒤 http://127.0.0.1:3100/private-jira 에 접속하세요.
+
+```powershell
+npm run dev:jira
+```
+
+‘Atlassian 계정으로 연결’을 눌러 LOCAL 사이트 접근에 동의한 뒤 ‘20개 표본 조회’로 확인합니다. ‘전체 조회’를 완료해야 규칙 보고서 생성이 가능합니다. 전체 조회는 최대 5,000개이며 상한 초과·부분 실패는 완료로 처리하지 않습니다. 복사한 업무는 클립보드에 남습니다. 작업 후 ‘연결 해제 · 데이터 지우기’를 누르세요.
+
+localhost 별칭 대신 127.0.0.1을 사용하고 외부 인터페이스로 노출하지 마세요. 조직의 OAuth callback/도메인 설정 때문에 인증이 거부되면 로컬 callback 허용 여부를 확인합니다. API 키를 채팅·소스·브라우저 저장소에 입력하지 않습니다. 서버 재시작·30분 만료 후에는 다시 연결합니다. 개발 중 서버 코드 변경으로 연결이 초기화될 수 있습니다.
+
+검증 명령은 npm test, npm run typecheck, npm run build이며 로컬 서버 실행 후 npm run test:jira로 합성 UI·접근 차단을 확인합니다. 현재 결과·미검증은 [ACCEPTANCE](docs/ACCEPTANCE.md)의 AC-029를 따릅니다. 사용자 동의 이후 실제 앱 연결은 직접 검수 항목입니다.

@@ -17,10 +17,13 @@
     "test:reports": "node scripts/check-reports.mjs",
     "test:to": "node scripts/check-to-tables.mjs",
     "test:mvp": "node scripts/check-mvp.mjs",
-    "test:deployment": "node scripts/check-deployment.mjs"
+    "test:deployment": "node scripts/check-deployment.mjs",
+    "dev:jira": "node scripts/dev-private-jira.mjs",
+    "test:jira": "node scripts/check-private-jira.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@nuxt/ui": "3.3.7",
     "@pinia/nuxt": "0.11.3",
     "chart.js": "^4.6.3",
