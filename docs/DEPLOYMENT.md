@@ -106,3 +106,15 @@ npm run test:deployment
 - 공개 도메인의 기존 배포 회귀가 Chromium 375/1440px에서 통과했습니다. [자동 결과](evidence/deployment-pm031-results.json)는 기존 증거를 덮어쓰지 않고 별도로 기록했습니다.
 - 공개 도메인의 /private-jira와 /api/private-jira/status·connect·issues·callback·disconnect 총 6개 경로는 모두 404였습니다. 실제 Jira 데이터·토큰을 공개 환경에 등록하지 않았습니다.
 - 이 결과는 Codex의 배포 검증이며 사용자의 로컬 인수와 구분합니다. 이 근거 문서의 후속 push도 Git 자동 배포 Ready·공개 도메인·비공개 경로 차단을 확인하고 최종 SHA는 완료 보고에 제공합니다.
+
+## PM-039 — 승인된 기한 보고서·로컬 Jira 분리 배포
+
+- 승인 근거: 사용자의 “해당부분도 수정완료되면 배포해줘”. 기간별 반복 집계 문구를 숨기고 기존 공통 설명/진단을 유지한 현재 구현 범위의 배포 요청입니다. UAT-026~028의 사용자 승인과 UAT-029의 미작성 체크는 구분해 보존합니다.
+- 원격 동기화: fetch 시 HEAD/origin/main 차이 0/0. 기능 커밋 f5b60900a6e29552c05ba8087a8454a9ebf6ece7을 main에 push했습니다. 승인된 코드·관련 문서/합성 근거 58개 파일만 포함했고 로컬 캐시·인증 파일·개인 INTERVIEW 문서는 제외했습니다.
+- 사전 검증: 단위 57개, 타입 검사, Node 프로덕션 및 Vercel preset 빌드, test:mvp 전체 흐름, 375px/1440px의 test:due 3종 복사 통과. 기존 Zod 주석 경고는 유지합니다.
+- 자동 배포: GitHub의 Vercel 체크가 같은 기능 SHA에서 pending(Vercel is deploying your app) → success(Deployment has completed)로 바뀌었습니다. [Vercel 배포 체크](https://vercel.com/howsiwoo/ax-workhub/DqQStRMC9LRZQ8HguHZ7jcAPmPKu), [체크 근거](evidence/git-deployment-pm039-results.json). 이 환경의 Vercel CLI는 미로그인이라 인증된 GitHub API가 제공하는 Vercel 체크와 공개 동작으로 완료를 검증했습니다.
+- 공개 주소: https://ax-workhub-tau.vercel.app. source=mock, 22건, 기한 기준 보고서·기간별 반복 문구 숨김·프로젝트명 숨김·기한 미지정 숨김과 공통 설명 유지를 실제 API로 확인했습니다. /private-jira 및 status/connect/issues/callback/disconnect 6개 전용 경로 모두 404입니다. [공개 확인 근거](evidence/public-pm039-results.json).
+- 브라우저: 공개 도메인에서 Chromium 375px/1440px의 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장/새로고침·원본 불변 검사가 통과했습니다. 기존 배포 근거를 보존하고 [이번 결과](evidence/deployment-pm039-results.json)를 별도로 기록했습니다.
+- 범위: 공개 배포 데이터는 가상 Mock입니다. 실제 Jira 토큰/내용은 공개 환경에 등록하거나 업로드하지 않았습니다. Codex 자동 검증과 사용자 실기기 검수·실제 편집기 호환·운영 성과를 구분합니다.
+
+이 근거 문서의 후속 push도 Git 자동 배포 완료·공개 Mock/전용 경로 차단을 확인합니다. 기능 코드는 변경하지 않으며 최종 문서 커밋 SHA·Vercel 체크는 작업 완료 보고에서 제공합니다.

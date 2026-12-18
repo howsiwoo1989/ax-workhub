@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-18T05:31:11.354Z",
+  "completedAt": "2026-12-18T05:31:13.398Z",
+  "sha": "f5b60900a6e29552c05ba8087a8454a9ebf6ece7",
+  "publicURL": "https://ax-workhub-tau.vercel.app",
+  "mode": "mock",
+  "mockCount": 22,
+  "routes": [
+    {
+      "path": "/private-jira",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/status",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/connect",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/issues",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/callback?state=synthetic&code=synthetic",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/disconnect",
+      "method": "POST",
+      "status": 404
+    }
+  ],
+  "report": {
+    "basis": "dueDate",
+    "perPeriodCountHidden": true,
+    "commonPolicy": true,
+    "projectNamesHidden": true,
+    "undatedHidden": true
+  },
+  "limits": [
+    "Codex 자동 공개 검증",
+    "실제 Jira·실기기 사용자 검수 아님"
+  ]
+}

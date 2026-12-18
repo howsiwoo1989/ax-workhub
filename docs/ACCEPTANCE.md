@@ -473,3 +473,7 @@ AC-037·038 최종 후속: 단독 재실행한 test:mvp는 단위 56개·기존 
 기간별 포함/이전/이후 집계 문단만 제거했습니다. TO 표 아래 공통 집계 기준·범위 설명과 작성자 진단은 유지합니다. 회귀 단위 검사에서 공통 대상 문구 1회와 기간별 문구 비노출·진단 수치 유지를 확인했습니다. test:due는 375px/1440px의 서식/일반 텍스트/Markdown 복사에서 반복 문구가 없는지 통과했습니다.
 
 최종 단위 57개·타입 검사·Node 프로덕션 빌드·Vercel preset 빌드 통과. test:mvp의 기존 layout/issues/reports/to-tables 및 두 화면 폭의 전체 흐름도 통과했습니다. 기존 Zod 주석 경고는 유지됩니다. 사용자의 “해당부분도 수정완료되면 배포해줘”를 현재 구현 범위의 직접 배포 요청으로 기록하며 UAT-029의 미작성 체크를 대신 채우지 않습니다. 배포 결과는 DEPLOYMENT PM-039에서 기록합니다.
+
+### AC-039 공개 배포 검증
+
+PM-039 기능 커밋 f5b60900a6e29552c05ba8087a8454a9ebf6ece7의 Vercel 체크 success와 공개 도메인의 실제 보고서 반복 문구 비노출·공통 설명 유지·Mock 22건·Jira 전용 경로 6개 차단을 확인했습니다. Chromium 375px/1440px 배포 검사도 통과했습니다. DEPLOYMENT PM-039 및 evidence/public-pm039-results.json·deployment-pm039-results.json을 근거로 사용하며 기존 사용자 체크·검수 환경은 임의로 채우지 않습니다.
