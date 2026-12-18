@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-12-18T04:43:05.988Z",
+  "completedAt": "2026-12-18T04:43:12.913Z",
+  "status": "passed",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "합성 레이블 응답만 사용",
+    "실제 Jira 필드 응답·재조회는 사용자 검수 대기"
+  ]
+}

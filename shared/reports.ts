@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { issueSchema, normalizeIssues, statusLabels, type Issue } from './issues'
+import { issueSchema, normalizeIssues, statusLabels, formatDiscipline, disciplineMappingNotes, type Issue } from './issues'
 
 const dateSchema = z.iso.date({ error: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' })
 const periodSchema = z.object({ startDate: dateSchema, endDate: dateSchema }).strict()
@@ -15,12 +15,21 @@ export const weeklyRequestSchema = z.object({
 })
 export type WeeklyRequest = z.infer<typeof weeklyRequestSchema>
 const issueKeys = z.object({ previous: z.array(z.string()), current: z.array(z.string()) })
+const periodDiagnosticSchema = z.object({ beforeCount: z.number().int().nonnegative(), afterCount: z.number().int().nonnegative(), snapshotBeforeStart: z.boolean() })
 export const weeklyResponseSchema = z.object({
+  basis: z.literal('dueDate'),
   markdown: z.string(), sourceIssueKeys: issueKeys,
   periods: z.object({ previous: periodSchema, current: periodSchema }),
   sourceIssues: z.object({ previous: z.array(issueSchema), current: z.array(issueSchema) }),
   duplicateCount: z.number().int().nonnegative(), excludedCount: z.number().int().nonnegative(),
   projectExcludedCount: z.number().int().nonnegative(), periodExcludedCount: z.number().int().nonnegative(),
+  diagnostics: z.object({
+    selectedIssueCount: z.number().int().nonnegative(),
+    earliestDueDate: z.iso.date().nullable(), latestDueDate: z.iso.date().nullable(),
+    previous: periodDiagnosticSchema, current: periodDiagnosticSchema,
+  }),
+  periodExcludedIssues: z.array(issueSchema),
+  undatedIssues: z.array(issueSchema),
   dataAsOf: z.iso.datetime(), generatedAt: z.iso.datetime(), mode: z.literal('rules'),
 })
 export type WeeklyReport = z.infer<typeof weeklyResponseSchema>
@@ -36,29 +45,55 @@ export function defaultWeeklyPeriods(now = new Date()): WeeklyRequest {
 }
 
 export function filterPeriod(issues: Issue[], period: WeeklyRequest['current']) {
+  // Jira 기한은 시각 없는 YYYY-MM-DD입니다. 검증된 날짜를 양 끝 포함으로 비교합니다.
+  return issues.filter(issue => issue.dueDate && issue.dueDate >= period.startDate && issue.dueDate <= period.endDate)
+}
+
+function diagnosePeriod(issues: Issue[], period: WeeklyRequest['current'], dataAsOf: string) {
   const start = Date.parse(`${period.startDate}T00:00:00+09:00`)
-  const end = Date.parse(`${period.endDate}T00:00:00+09:00`) + DAY
-  return issues.filter(issue => { const time = Date.parse(issue.updatedAt); return time >= start && time < end })
+  return {
+    beforeCount: issues.filter(issue => issue.dueDate && issue.dueDate < period.startDate).length,
+    afterCount: issues.filter(issue => issue.dueDate && issue.dueDate > period.endDate).length,
+    snapshotBeforeStart: Date.parse(dataAsOf) < start,
+  }
+}
+export function formatReportTime(value: string) {
+  return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(value))
 }
 
 export function escapeMarkdown(value: string) {
   return value.replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/\\/g, '\\\\').replace(/[!"#$%&'()*+,\-./:;<=>?@[\]^_\x60{|}~]/g, '\\$&')
 }
-function reportLine(issue: Issue) {
-  const discipline = issue.discipline === 'FE_BE' ? 'FE/BE' : issue.discipline ?? '직무 미분류'
+export function splitReportTitle(summary: string) {
+  const value = summary.trim()
+  const match = /^\[([^\]\r\n]+)\]\s*([\s\S]*)$/.exec(value)
+  if (!match?.[1]?.trim()) return { tag: null, title: value }
+  return { tag: match[1].trim(), title: match[2]?.trim() || value }
+}
+function reportLine(issue: Issue, title: string) {
+  const discipline = formatDiscipline(issue.discipline)
   const owner = escapeMarkdown(issue.assignee?.displayName ?? '미지정')
   const assignment = issue.status === 'done' ? `완료담당: ${owner}` : `담당: ${owner} / 상태: ${statusLabels[issue.status]}`
-  return `[${escapeMarkdown(issue.project.name)}] **${escapeMarkdown(issue.summary)}** (${discipline}), — ${assignment}`
+  const mappingNote = issue.disciplineMapping && issue.disciplineMapping !== 'mapped' ? ` / 직무 확인: ${disciplineMappingNotes[issue.disciplineMapping]}` : ''
+  return `- **${escapeMarkdown(title)}** (${discipline}), — ${assignment}${mappingNote}`
 }
-function section(title: string, period: WeeklyRequest['current'], issues: Issue[]) {
-  const groups: string[] = []
-  let previousProject = ''
+function groupedLines(issues: Issue[]) {
+  const groups = new Map<string | null, { issue: Issue; title: string }[]>()
   for (const issue of issues) {
-    if (previousProject && issue.project.key !== previousProject) groups.push('')
-    groups.push(reportLine(issue))
-    previousProject = issue.project.key
+    const { tag, title } = splitReportTitle(issue.summary)
+    const rows = groups.get(tag)
+    if (rows) rows.push({ issue, title })
+    else groups.set(tag, [{ issue, title }])
   }
-  return `## ${title} (${period.startDate} ~ ${period.endDate})\n\n${groups.length ? groups.join('\n') : '해당 기간 업무 없음'}`
+  const compare = (a: string | null, b: string | null) => a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1
+  return [...groups].sort(([a], [b]) => compare(a, b)).map(([tag, rows]) =>
+    `**${tag === null ? '제목 태그 없음' : escapeMarkdown(`[${tag}]`)}**\n\n${rows.map(row => reportLine(row.issue, row.title)).join('\n')}`
+  ).join('\n\n')
+}
+function section(title: string, period: WeeklyRequest['current'], issues: Issue[], diagnostic: z.infer<typeof periodDiagnosticSchema>) {
+  const emptyNote = !issues.length ? '\n\n현재 조회 결과에 이 기간으로 기한이 설정된 업무가 없다는 뜻이며, 실제 수행한 업무나 계획이 없다는 뜻은 아닙니다.' : ''
+  const snapshotNote = diagnostic.snapshotBeforeStart ? '\n\n조회 기준 시각 이후의 기간입니다. 이미 등록된 기한으로 분류하며, 이후 기한 변경은 전체 재조회 후 반영됩니다.' : ''
+  return `## ${title} (${period.startDate} ~ ${period.endDate})\n\n${issues.length ? groupedLines(issues) : '해당 기간 업무 없음 (기한 기준)'}${emptyNote}${snapshotNote}`
 }
 export function buildWeeklyReport(input: unknown, requestInput: unknown, metadata: { dataAsOf: string; generatedAt: string; duplicateCount?: number }): WeeklyReport {
   const request = weeklyRequestSchema.parse(requestInput)
@@ -69,13 +104,27 @@ export function buildWeeklyReport(input: unknown, requestInput: unknown, metadat
   const previous = filterPeriod(selected, request.previous)
   const current = filterPeriod(selected, request.current)
   const projectExcludedCount = normalized.issues.length - selected.length
-  const periodExcludedCount = selected.length - previous.length - current.length
+  const undatedIssues = selected.filter(issue => !issue.dueDate)
+  const includedKeys = new Set([...previous, ...current].map(issue => issue.key))
+  const periodExcludedIssues = selected.filter(issue => issue.dueDate && !includedKeys.has(issue.key))
+  const periodExcludedCount = periodExcludedIssues.length
+  const dueDates = selected.flatMap(issue => issue.dueDate ? [issue.dueDate] : []).sort()
+  const diagnostics = {
+    selectedIssueCount: selected.length,
+    earliestDueDate: dueDates[0] ?? null, latestDueDate: dueDates.at(-1) ?? null,
+    previous: diagnosePeriod(selected, request.previous, metadata.dataAsOf),
+    current: diagnosePeriod(selected, request.current, metadata.dataAsOf),
+  }
+  const datedCount = selected.length - undatedIssues.length
+  const policy = `집계 기준: Jira 기한(duedate), 시작일·종료일 포함. 마지막 수정일·스프린트·실제 완료일 기준이 아닙니다. 기한은 예정 일정이며 상태·담당자는 조회 시점의 현재 값입니다.\n\n조회 기준 시각: ${formatReportTime(metadata.dataAsOf)} (한국 시간).\n\n기한이 있는 선택 프로젝트 업무 ${datedCount}건 중 전주·금주 양쪽 기간 밖 ${periodExcludedCount}건은 기간 본문에서 제외했습니다. 두 기간 사이의 공백 날짜도 제외 대상입니다. 기간별 이전·이후 건수에는 다른 보고 기간의 업무가 포함될 수 있습니다. 동일한 제목도 이슈 키가 다르면 각각 표시합니다.`
   return weeklyResponseSchema.parse({
-    markdown: `${section('전주업무', request.previous, previous)}\n\n${section('금주업무', request.current, current)}\n`,
+    basis: 'dueDate',
+    markdown: `${policy}\n\n${section('전주업무', request.previous, previous, diagnostics.previous)}\n\n${section('금주업무', request.current, current, diagnostics.current)}\n`,
     sourceIssueKeys: { previous: previous.map(issue => issue.key), current: current.map(issue => issue.key) },
     periods: { previous: request.previous, current: request.current }, sourceIssues: { previous, current },
     duplicateCount: normalized.duplicateCount + (metadata.duplicateCount ?? 0),
-    excludedCount: projectExcludedCount + periodExcludedCount, projectExcludedCount, periodExcludedCount,
+    excludedCount: projectExcludedCount + periodExcludedCount + undatedIssues.length, projectExcludedCount, periodExcludedCount,
+    diagnostics, periodExcludedIssues, undatedIssues,
     dataAsOf: metadata.dataAsOf, generatedAt: metadata.generatedAt, mode: 'rules',
   })
 }

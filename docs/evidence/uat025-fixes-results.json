@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-12-18T04:19:57.031Z",
+  "completedAt": "2026-12-18T04:20:00.399Z",
+  "status": "passed",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "가상 Mock·Chromium 검증",
+    "실제 회사 데이터·레이블·개별 빈 결과 원인은 미조회"
+  ]
+}

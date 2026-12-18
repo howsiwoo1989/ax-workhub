@@ -1,0 +1,23 @@
+{
+  "startedAt": "2026-12-18T04:43:40.246Z",
+  "completedAt": "2026-12-18T04:43:57.843Z",
+  "node": "v22.24.0",
+  "browser": "161.0.8219.4",
+  "local": "http://127.0.0.1:3100",
+  "publicURL": "http://127.0.0.1:3010",
+  "status": "passed",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "합성 응답만 사용",
+    "실제 OAuth·이슈 조회는 사용자 검수 대기"
+  ]
+}

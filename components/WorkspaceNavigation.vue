@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { navigation } from '~/shared/navigation'
+const { isPrivate } = await useWorkspaceMode()
 defineEmits<{ navigate: [] }>()
 </script>
 
@@ -18,7 +19,7 @@ defineEmits<{ navigate: [] }>()
       </NuxtLink>
     </nav>
     <div class="sidebar-bottom">
-      <div class="demo-note"><UIcon name="i-lucide-flask-conical" /><strong>데이터 연결 상태</strong><p>현재 Mock 모드입니다.<br>Jira 연동은 준비 중입니다.</p></div>
+      <div class="demo-note"><UIcon name="i-lucide-flask-conical" /><strong>데이터 연결 상태</strong><p>{{ isPrivate ? '로컬 Jira 모드입니다. 상단에서 연결·전체 조회를 진행하세요.' : '가상 Mock 데이터를 사용합니다.' }}</p></div>
       <div class="profile"><span class="profile-avatar">AX</span><div>AX WorkHub<small>업무 현황과 보고서 관리</small></div></div>
     </div>
   </div>

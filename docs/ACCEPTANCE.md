@@ -336,3 +336,140 @@ PM-029 직접 진단 결과 검증 실패는 updated 필드였습니다. 실제 
 ### AC-029 / PM-031 배포 전·공개 환경 검증
 
 최종 npm run typecheck·npm test 41건·Vercel preset npm run build 통과. 기능 커밋 0fbc240의 Git 자동 Production Ready·정확한 SHA·공개 도메인 일치와 Chromium 375/1440px 기존 Mock 회귀 통과를 확인했습니다. 실제 Jira 관련 비공개 경로 6개는 공개 환경에서 모두 404였습니다. 배포 ID·실행 근거는 DEPLOYMENT, 자동 원본은 evidence/deployment-pm031-results.json을 따릅니다. 사용자 로컬 인수는 UAT-024이며 공개 Jira 연동으로 확대하지 않습니다.
+
+## 합성 Mock 확장 개발 검증 — 2026-12-18
+
+사용자 요청 범위는 PM_LOG의 같은 날짜 항목을 따릅니다. 기존 요구사항·인수 이력은 유지하며 이번 데이터 변경의 사용자 검수·최종 인수는 대기입니다.
+
+- 데이터: 원본 23건 / 중복 제거 후 22건(HUB 13, WEB 3, LAB 6), 가상 담당자 7명, 미배정 3건. 상태는 예정 5·진행 6·완료 7·미분류 4건입니다. 소문자·공백 중복 키, 최신 스냅샷 선택, 한국 시간 주간 경계, 미분류 직무를 유지했습니다.
+- 실행 환경: Windows, Node 22.24.0, Chromium 161.0.8219.4. 패키지 선언·잠금 파일 변경 없음. 최초 의존성 설치의 Windows 네이티브 선택 패키지 누락을 로컬 설치로 복구했습니다.
+
+| 실행한 검증 | 결과 |
+| --- | --- |
+| npm test | 42개 통과 |
+| nuxt typecheck (typecheck 스크립트와 동일 명령, Node 22 직접 실행) | 통과 |
+| nuxt build (build 스크립트와 동일 명령, Node 22 직접 실행) | 통과, 기존 Zod 주석 경고 발생 |
+| node scripts/check-mvp.mjs (test:mvp와 동일) | 통과. 단위 검사·layout·issues·reports·to-tables와 전체 흐름 375px/1440px 포함 |
+| node scripts/check-assistant.mjs | 375px/1440px 생성·수정·확정 해제·복사 실패·LAB 근거·빈 응답·오류 시 초안 보존 통과 |
+| node scripts/check-private-jira.mjs | 전용 개발 서버 3100에서 합성 응답·접근 차단 검사 통과. 실제 이슈 조회 없음 |
+| git diff --check | 통과 |
+
+MVP 자동 결과는 [실행 근거](evidence/mvp-results.json)를 참조합니다. 리소스는 기존 준비 화면이며 메뉴 이동·키보드·가로 넘침 검사를 통과했습니다. 대시보드 빈 목록·0건 차트와 어시스턴트 빈 결과는 LAB의 데이터 유무와 분리한 API 응답 주입으로 검증했습니다. 보고서는 빈 입력 단위 검사와 LAB 전주 빈 기간을 확인했습니다.
+
+검증 중 private-jira 검사를 공개 프로덕션 서버 3010에 적용한 첫 실행은 404로 실패했습니다. 공개 모드의 의도된 차단이며, 전용 로컬 개발 모드에서 재실행해 통과했습니다.
+
+미검증: 이번 변경의 공개 배포·HTTPS 배포 검사(test:deployment), 사용자 직접 검수·최종 인수, 다른 브라우저·실제 업무 성과. 배포 검사 기대값은 22건으로 갱신했으나 공개 배포에는 아직 반영하지 않았습니다. 이번 변경은 커밋·push·배포 전입니다.
+
+## AC-030 — 로컬 일반 화면 Jira·공개 Mock 분리 (PM-032)
+
+요구사항 REQ-030, 설계 D017, 작업 BL-024. 아래는 Codex 개발 검증이며 사용자 직접 인수는 UAT-025 대기입니다. 과거 전용 화면 인수는 이번 변경의 인수로 확대하지 않습니다.
+
+| 기준 | 구현·개발 검증 |
+| --- | --- |
+| 로컬 데이터 선택 | npm run dev는 명시적 로컬 Jira 모드. 연결 전에는 오류·연결 안내를 표시하고 Mock으로 대체하지 않음 |
+| 일반 화면 공유 | 대시보드·프로젝트·주간 보고서·어시스턴트가 인증된 세션의 같은 전체 조회 스냅샷을 사용. 표본·미조회는 제공하지 않음 |
+| 공개 데이터 선택 | 개발 모드·로컬 플래그·Vercel/CI 차단 조건을 서버에서 검사. 프로덕션에 VERCEL=1·AX_PRIVATE_JIRA=1을 함께 설정해도 Mock 22건·Jira 경로 404 확인 |
+| 저장·데이터 수명 | 실제 모드에서 TO localStorage 읽기·쓰기 차단. 결과·TO·초안·캐시는 전체 재조회·해제·만료 시 정리. 메모리 외 저장·LLM·쓰기 기능 추가 없음 |
+| 실패 처리 | 외부 전체 재조회 실패 시 서버 스냅샷 무효화. 브라우저 오류 표시·기존 조회 결과 정리. 해제 중 늦은 보고서 응답의 초안 복원 차단 |
+| 기존 범위 유지 | 공개 Mock의 TO 저장·보고서·어시스턴트와 기존 /private-jira 표본 화면 유지. 리소스는 준비 화면 유지 |
+
+실행 환경: Windows / Node 22.24.0 / Chromium 161.0.8219.4. 의존성·잠금 파일 변경 없음.
+
+- 단위 검사: 45개 통과. 전체/표본/빈 스냅샷, 동적 프로젝트 어시스턴트, 재조회 실패 시 서버 무효화 포함.
+- 타입 검사: 통과. 프로덕션 빌드: 통과(기존 Zod 주석 경고).
+- test:mvp와 동일한 scripts/check-mvp.mjs: 통과. layout·issues·reports·to-tables·전체 흐름을 375px/1440px에서 검증.
+- test:source와 동일한 scripts/check-workspace-source.mjs: 375px/1440px 통과. 서버의 무세션·미연결 오류/no-store/잘못된 Origin 차단과 공개 Mock 선택을 실제 HTTP로 확인. 연결 뒤 UI는 합성 응답을 주입해 프로젝트·보고서·TO 저장 차단·어시스턴트·연결 해제·만료·재조회 실패·늦은 보고서 응답을 검증. 실제 MCP·OAuth의 성공 경로를 이 검사로 검증한 것은 아님.
+- scripts/check-private-jira.mjs: 전용 개발 서버에서 기존 합성 UI·무세션·Origin·OAuth state 차단 통과.
+- scripts/check-assistant.mjs: 공개 Mock 서버에서 375px/1440px 회귀 통과.
+- git diff --check: 통과.
+
+실행 근거: [환경 분리 검사](evidence/workspace-source-results.json), [MVP 검사](evidence/mvp-results.json). 초기 source 검사에서 업무 저장 외에 색상 테마 설정이 기록되어 전체 Storage 쓰기 0건 단언이 실패했습니다. 테마만 제외하고 업무·TO·기타 저장이 없는지 검사하도록 조정해 재실행했습니다. 첫 빌드는 기존 개발 서버 잠금과 충돌했으며 별도 AX_BUILD_DIR로 분리 후 통과했습니다.
+
+미검증: 이번 변경의 실제 OAuth·실제 전체 조회·사용자 직접 검수, Vercel 실제 배포/HTTPS 확인(test:deployment), 다른 브라우저·운영 부하·토큰 자동 갱신·ROI. 사용자 인수 전이므로 커밋·push·배포는 수행하지 않았습니다.
+
+AC-030 주요 변경 파일: 서버 소스 선택(request-workspace.ts·workspace-source.ts·workspace/mode.get.ts), 기존 workspace 유틸·weekly API, private-jira-session.ts·status/disconnect API, useWorkspaceMode.ts·JiraWorkspaceConnection.vue·default.vue, 업무/보고서/어시스턴트/내비게이션 컴포넌트, report.ts·assistant.ts, dev-workspace.mjs·package.json, workspace-source 단위/브라우저 검사. 요구·설계·사용법·검수 절차는 PRD·DECISIONS·README·UAT_REPORT에 반영했습니다.
+
+## AC-031·AC-032 — UAT-025 수정 개발 검증 (PM-034)
+
+| 요구·완료 기준 | 개발 구현·결과 |
+| --- | --- |
+| REQ-031 기본 양식·공통 TO의 행 복제 | 각 행 복제 버튼, 바로 다음 행 삽입, 새 객체로 독립 수정, 키보드 포커스·안내, 기존 필수 검증·200행 제한 유지 |
+| REQ-032 수신자용 기간 설명 | 원래 updatedAt 정책을 유지하고 본문에 기준·한국 시간·조회 시각·대상 프로젝트·포함/이전/이후·양쪽 기간 밖 건수와 빈 결과 의미 제공 |
+| 작성자용 추가 확인 | 선택 프로젝트의 수정일 범위·기간별 건수·조회 시각이 기간 시작 전인지·양쪽 기간 밖 업무와 마지막 수정일을 표시. 기간 사이 공백·프로젝트 제외·중복 제거도 같은 입력 기준으로 계산 |
+| 기존 수정 초안 보존 | 새 진단 정보가 없는 이전 메모리 초안은 유지하고 재생성 안내. 진단은 생성 당시 조건이며 본문 수동 편집과 자동 동기화하지 않음 |
+| 복사·로컬/공개 분리 | Markdown·서식·일반 텍스트에 설명 유지. 실제 모드 저장 금지와 Mock 양식 저장 정책 유지 |
+| REQ-033 레이블 매핑 | 사용자 지정 레이블 명칭·직무 대응 확인 대기. 구현 완료로 기록하지 않음 |
+
+실행 검증: 단위 48개 통과, 타입 검사 통과, 프로덕션 빌드 통과(기존 Zod 주석 경고), test:mvp에 포함된 기존 검사·전체 흐름 통과. test:review는 Chromium 375px/1440px에서 기본 양식/공통 TO 복제·독립 수정·포커스·200행 경계·복사 3종의 기간 설명·진단 상세를 확인해 통과했습니다. test:source는 합성 응답으로 실제 모드의 일반 화면·저장 차단·연결 해제·만료·실패 무효화 회귀를 통과했습니다.
+
+근거: [수정 전용 검사](evidence/uat025-fixes-results.json), [MVP 검사](evidence/mvp-results.json), [환경 분리 검사](evidence/workspace-source-results.json). 변경 파일은 ToTableEditor.vue, ReportPeriodDiagnostics.vue, WeeklyReportWorkspace.vue, shared/reports.ts, tests/reports.test.ts, scripts/check-uat025-fixes.mjs, package.json 및 관련 요구·설계·검수 문서입니다.
+
+사용자가 알려준 금주 2026-12-21~25는 확인일 2026-12-18 기준 미래 범위입니다. 조회 시각이 해당 시작 전이면 빈 결과가 정상이라는 조건을 확인했습니다. 실제 세션의 조회 시각·개별 이슈·실제 레이블은 조회하지 않았습니다. 추가 필드에 의한 기한/스프린트 집계나 다음 주 계획 생성으로 범위를 확장하지 않았습니다.
+
+사용자 직접 재검수·최종 인수는 UAT-026 대기입니다. 기존 UAT-025의 사용자 체크·요청 원문·보류는 보존합니다. 레이블 규칙·실제 매핑과 브라우저 외 환경은 미검증이며 배포·커밋·push는 PM-033의 별도 요청 전까지 수행하지 않습니다.
+
+## AC-033 — 사용자 지정 레이블 매핑 개발 검증 (PM-035)
+
+앞의 REQ-033 명칭 대기는 PM-035에서 해소됐습니다. 기획·프론트엔드·백엔드의 정확 일치와 공백/중복 제거, FE+BE 결합, 기획+개발 충돌, 누락·미등록 안내를 구현했습니다. 기획은 내부 PLAN이며 화면·보고서에서는 기획으로 표시합니다. 표준 labels 필드만 기존 최소 조회에 추가했고 원본 배열은 정규화 응답에 남기지 않습니다. Jira 필수값 설정·쓰기·기한/스프린트 집계·실제 데이터 저장은 추가하지 않았습니다.
+
+변경 파일: shared/issues.ts·private-jira.ts·reports.ts·assistant.ts, IssueDiscipline.vue, 업무/어시스턴트/전용 Jira 화면, JiraWorkspaceConnection.vue, private-jira/reports 단위 검사, scripts/check-labels.mjs·package.json 및 요구·설계·사용법·검수 문서.
+
+- 단위 51개 통과. 한국어 세 값·FE/BE 결합·기획 혼합 충돌·없는/빈/미등록 레이블·잘못된 외부 배열·개인 레이블의 정규화 응답 제외·로그 진단의 값 비노출을 확인했습니다.
+- 타입 검사·프로덕션 빌드 통과. 기존 Zod 주석 경고는 유지됩니다.
+- test:labels와 동일한 scripts/check-labels.mjs는 375px/1440px에서 합성 레이블 응답의 대시보드·어시스턴트·보고서 표시와 누락/미등록/충돌 안내·저장 차단을 확인해 통과했습니다. 초기 검사에서는 hydration 전 버튼 클릭으로 재조회가 실행되지 않았으며 연결 UI 초기화 후 클릭하도록 검사 대기 조건을 보완해 통과했습니다.
+- 기존 test:jira 합성 UI·무세션·Origin·OAuth state 차단 통과. 최종 test:mvp는 단위 51개·기존 layout/issues/reports/to-tables·375px/1440px 전체 흐름을 포함해 통과했습니다. 공개 Mock은 22건이며 Jira 기능을 사용하지 않습니다.
+
+근거: [레이블 매핑 검사](evidence/labels-results.json). 실제 Jira의 labels 응답을 직접 조회하지 않았으므로 실제 필드 확인·재조회 후 사용자 검수·최종 인수는 UAT-026 대기입니다. 표준 labels가 아닌 사용자 정의 선택 필드인 경우 필드 ID 확인이 필요합니다. 사용자 체크·기존 UAT-025 메모·보류를 보존합니다. 커밋·push·공개 배포는 PM-033의 별도 요청 전까지 수행하지 않습니다.
+
+## AC-034 — 로컬 Jira 고정 30분 만료 제거 (PM-036)
+
+- 구현: 서버 Session의 expires·30분 TTL·만료 청소·조회 중 만료 검사 제거. 상태 API의 expiresAt은 null. 쿠키는 고정 Max-Age/Expires 없는 HttpOnly·SameSite 세션 쿠키. 일반/전용 화면의 30분 자동 해제 타이머 제거.
+- 유지: 직접 해제·프로세스 종료에 의한 메모리 정리, 인증 유실 반영, OAuth state 10분 제한, 외부 요청 30초 제한, 로컬 Origin·공개 차단·실제 데이터 영구 저장 금지. 외부 인증의 유효기간을 제거한 것은 아님.
+- 변경 파일: server/utils/private-jira-session.ts, status API, JiraWorkspaceConnection.vue, pages/private-jira.vue, private-jira-errors.ts, 관련 단위/합성 화면 검사와 문서.
+
+실행한 검증: 단위 52개 통과(31분 경과 후 합성 전체 조회 성공·해제 후 차단·기존 OAuth state 만료 검증 포함), 타입 검사 통과, 프로덕션 빌드 통과(기존 Zod 주석 경고). test:source는 375px/1440px에서 세션 쿠키에 고정 만료 없음·expiresAt=null·브라우저 가상 시계 31분 전진 후 연결/결과 유지·직접 해제/인증 유실 정리·저장 차단·공개 Mock 22건/Jira 404를 확인해 통과했습니다. test:jira는 기존 전용 화면의 합성 표본/전체·오류·복사 실패·키보드·저장 차단과 no-store·Origin·무세션·OAuth state 차단을 통과했습니다.
+
+근거: [환경 분리/세션 검사](evidence/workspace-source-results.json). 이번에는 관련 로컬 세션 검사와 공통 타입/빌드를 실행했으며 전체 test:mvp를 반복 실행하지 않았습니다. 실시간 31분 대기·실제 OAuth 장시간 갱신·사용자 직접 재검수·공개 배포는 미실행입니다. 사용자 인수는 UAT-027 대기이며 PM-033에 따라 커밋·push·배포는 별도 요청 전까지 진행하지 않습니다.
+
+## AC-035·AC-036 — 기한 분류·제목 태그 양식 (PM-037)
+
+현재 보고서는 기한 기준입니다. 과거 updatedAt 기준 검증은 당시 결과로 보존하고 아래를 현재 변경 결과로 사용합니다.
+
+| 인수 기준 | 구현·개발 검증 |
+| --- | --- |
+| Jira 기한 수신 | 최소 필드 duedate 추가, ISO 날짜 검증, null/미수신은 dueDate 추정 없이 미지정. 수정일은 최신 중복 선택·참고에 유지 |
+| 기간 분류 | 시작/종료일 포함 기한 비교. 금요일 조회에서도 다음 주 기한 포함. 윤일·월말·연말·기간 사이 공백·프로젝트 제외·최신 중복 테스트 |
+| 미지정·기간 밖 | 기한 미지정은 별도 목록. 기간 밖은 날짜 있는 업무만 계산. 두 기간 본문 미포함 합계에 프로젝트 제외·미지정 포함. 화면은 기한 범위·기간별 진단·밖/미지정 상세 제공 |
+| 새 양식 | 업무별 프로젝트명 숨김, 첫 제목 태그별 굵은 소제목과 불릿 목록. 후속 태그·태그 없는 원문 보존. 같은 태그는 프로젝트와 무관하게 묶고 서로 다른 키의 같은 제목은 각각 유지 |
+| 근거·안전 | API/작성 화면의 원본 프로젝트·키·전체 제목 보존. Markdown 제어 문자 이스케이프·HTML/외부 이미지 제한 유지. 이전 메모리 초안은 재생성 안내와 함께 보존 |
+| 복사·호환 | 서식·일반 텍스트·Markdown에 새 양식 적용. Mock에 가상 기한만 추가하고 기존 상태·담당자·updatedAt 경계·중복을 보존 |
+
+실행 검증: 단위 56개 통과, 타입 검사·프로덕션 빌드 통과(기존 Zod 주석 경고). test:due는 375px/1440px의 금요일 조회/다음 주 기한·같은 태그 1회 소제목·서로 다른 키 동일 제목 2개 보존·프로젝트명 숨김·태그 없음·기한 미지정·3종 복사를 통과했습니다. test:mvp의 기존 layout/issues/reports/to-tables·전체 흐름도 두 폭에서 통과했습니다. test:source의 일반 화면/보고서·저장 차단·직접 해제·31분 경과 유지·인증 유실 정리와 test:jira의 전용 합성 화면·Origin·무세션·OAuth state 차단도 통과했습니다. test:review의 TO 복제·200행·갱신된 기한 진단/3종 복사도 통과했습니다.
+
+근거: [기한·새 양식 검사](evidence/due-report-results.json), [MVP 검사](evidence/mvp-results.json), [환경 분리](evidence/workspace-source-results.json), [행 복제·진단](evidence/uat025-fixes-results.json). 변경 파일은 shared/private-jira.ts·reports.ts, Mock 가상 기한, 업무/어시스턴트/전용 화면의 기한 표시, WeeklyReportWorkspace·ReportPeriodDiagnostics, 관련 단위·브라우저 검사·package.json 및 문서입니다.
+
+미검증: 실제 Jira duedate 응답·전체 재조회 후 사용자 직접 검수, 실제 편집기 서식 호환, 공개 배포·다른 브라우저·실제 성과. 사용자 예시는 형식만 참고했으며 실제 회사 업무·실명은 새 테스트/문서에 기록하지 않았습니다. UAT-028은 체크박스 양식으로 미선택 상태를 유지합니다. 기존 UAT의 체크·메모·승인/보류는 보존합니다. PM-033에 따라 커밋·push·배포는 별도 요청 전까지 수행하지 않습니다.
+
+## PM-038 사용자 검수 기록 확인
+
+UAT-026·027·028의 사용자 체크를 확인했습니다. 세 항목 모두 실제 결과 통과·PM 직접 검수 완료·수정 사항 인수 승인입니다. UAT-026은 수정 요청 없음, UAT-027은 TO 기본 양식 유지 요청, UAT-028은 기한 미지정 숨김 요청이 있습니다. 사용자 원문·체크·메모는 보존하고 당시 환경·일자 미기재는 채우지 않습니다. PM-033의 배포 별도 요청은 계속 유효합니다.
+
+## AC-037·AC-038 — 기본 양식 연결 독립 저장·미지정 보고서 숨김
+
+- 기본 양식만 명시적 저장 버튼으로 브라우저에 저장합니다. Jira 연결 전에도 저장 가능하고 연결/전체 재조회/해제/새로고침 후 복원됩니다. 기본 양식·읽기 완료 상태는 Jira 데이터 초기화와 분리하며 저장 전 편집도 연결 변경으로 초기화하지 않습니다.
+- Jira 이슈·인증정보·보고서 본문·공통 TO·비고는 저장하지 않습니다. 저장 경로는 검증된 TO 스키마·기존 전용 키만 사용하고 클라우드/계정 동기화를 추가하지 않습니다. 저장 실패 시 현재 입력을 보존합니다.
+- 기한 미지정의 제목·목록·건수 안내는 생성 본문과 서식/일반 텍스트/Markdown 복사에서 숨깁니다. 기한을 추정하지 않으며 작성자 API·진단에는 근거를 남깁니다. 수신자용 대상 건수는 기한이 있는 업무만 집계합니다.
+
+실행한 검증: 단위 56개 통과, 타입 검사·프로덕션 빌드 통과(기존 Zod 주석 경고), test:source의 375px/1440px 연결 전 저장·직접 해제/재조회/새로고침 후 기본 양식 복원·저장 JSON의 TO 스키마 일치·원본/보고서의 비저장·31분 연결 유지·인증 유실 정리 통과. test:due의 두 화면 폭에서 기한 미지정 제목/목록/문구의 본문·3종 복사 비노출과 기한/태그 양식 유지 통과. test:labels의 표시·보고서·어시스턴트와 허용 저장 키 제한 통과.
+
+수정 파일: stores/report.ts, useWorkspaceMode.ts, WeeklyReportWorkspace.vue, JiraWorkspaceConnection.vue, ReportPeriodDiagnostics.vue, shared/reports.ts, 관련 단위·합성 화면 검사 및 문서. 근거는 evidence/workspace-source-results.json·due-report-results.json·labels-results.json을 따릅니다. 전체 test:mvp의 첫 실행은 Page.captureScreenshot 오류로 중단됐고 브라우저 검사를 종료한 뒤 단독 재실행했습니다. 최종 결과는 아래 후속 기록과 mvp-results.json을 따릅니다.
+
+실제 Jira/개인 브라우저 저장값·실기기·다른 브라우저는 직접 조회/검증하지 않았습니다. 후속 변경 인수는 UAT-029 대기입니다. 커밋·push·공개 배포는 별도 요청 전까지 수행하지 않습니다.
+
+AC-037·038 최종 후속: 단독 재실행한 test:mvp는 단위 56개·기존 layout/issues/reports/to-tables·375px/1440px 전체 흐름을 모두 통과했습니다. 최초 스크린샷 캡처 오류는 실패 이력으로 남기며 제품 기능 실패로 확정하지 않습니다. 최종 mvp-results.json은 passed입니다.
+
+## AC-039 — 전주·금주 반복 집계 문구 숨김 (PM-039)
+
+기간별 포함/이전/이후 집계 문단만 제거했습니다. TO 표 아래 공통 집계 기준·범위 설명과 작성자 진단은 유지합니다. 회귀 단위 검사에서 공통 대상 문구 1회와 기간별 문구 비노출·진단 수치 유지를 확인했습니다. test:due는 375px/1440px의 서식/일반 텍스트/Markdown 복사에서 반복 문구가 없는지 통과했습니다.
+
+최종 단위 57개·타입 검사·Node 프로덕션 빌드·Vercel preset 빌드 통과. test:mvp의 기존 layout/issues/reports/to-tables 및 두 화면 폭의 전체 흐름도 통과했습니다. 기존 Zod 주석 경고는 유지됩니다. 사용자의 “해당부분도 수정완료되면 배포해줘”를 현재 구현 범위의 직접 배포 요청으로 기록하며 UAT-029의 미작성 체크를 대신 채우지 않습니다. 배포 결과는 DEPLOYMENT PM-039에서 기록합니다.

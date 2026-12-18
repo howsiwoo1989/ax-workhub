@@ -1,0 +1,19 @@
+{
+  "startedAt": "2026-12-18T05:25:37.102Z",
+  "completedAt": "2026-12-18T05:25:41.206Z",
+  "status": "passed",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "합성 업무·담당자만 사용",
+    "실제 Jira 기한 응답·사용자 인수는 대기"
+  ]
+}

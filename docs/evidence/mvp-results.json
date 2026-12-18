@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "startedAt": "2026-12-17T04:51:09.557Z",
-  "completedAt": "2026-12-17T04:51:54.054Z",
+  "startedAt": "2026-12-18T05:25:42.256Z",
+  "completedAt": "2026-12-18T05:26:25.241Z",
   "baseURL": "http://127.0.0.1:3010",
-  "node": "v22.17.1",
+  "node": "v22.24.0",
   "platform": "win32",
-  "browser": "160.0.8195.19",
+  "browser": "161.0.8219.4",
   "widths": [
     375,
     1440

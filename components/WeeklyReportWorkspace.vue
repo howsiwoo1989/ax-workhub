@@ -4,6 +4,10 @@ import { weeklyRequestSchema, weeklyResponseSchema, type WeeklyRequest } from '~
 import { renderWeeklyDocument, exportReportMarkdown, remarksSchema, toMonthSchema, toTableDraftSchema, toTableSchema, toTableValidationMessages, TO_STORAGE_KEY } from '~/shared/to-table'
 useHead({ title: '주간 보고서 · AX WorkHub' })
 const store = useReportStore()
+const { isPrivate, canPersistTemplate } = await useWorkspaceMode()
+const revision = useState('workspace-revision', () => 0)
+let activeRequest: AbortController | undefined
+onBeforeUnmount(() => activeRequest?.abort())
 const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
 const busy = ref(false)
 const copyBusy = ref(false)
@@ -23,6 +27,8 @@ watch(() => [store.markdown, store.table, store.month, store.remarks], () => {
   fallbackText.value = ''; copyMessage.value = ''
 }, { deep: true })
 onMounted(() => {
+  if (!canPersistTemplate.value || store.templateLoaded) return
+  store.templateLoaded = true
   try {
     const saved = localStorage.getItem(TO_STORAGE_KEY)
     if (saved) {
@@ -34,6 +40,7 @@ onMounted(() => {
 function saveTemplate() {
   const parsed = toTableSchema.safeParse(store.template)
   if (!parsed.success) { templateMessage.value = 'TO 입력을 확인하세요.'; return }
+  if (!canPersistTemplate.value) { templateMessage.value = '연결 모드를 확인하지 못해 저장하지 않았습니다. 현재 입력은 유지됩니다.'; return }
   try { localStorage.setItem(TO_STORAGE_KEY, JSON.stringify(parsed.data)); templateMessage.value = '이 브라우저에 기본 양식을 저장했습니다.' }
   catch { templateMessage.value = '저장하지 못했습니다. 현재 화면의 양식은 유지됩니다.' }
 }
@@ -68,11 +75,14 @@ async function generate(request: WeeklyRequest) {
   if (busy.value) return
   busy.value = true
   errorMessage.value = ''; copyMessage.value = ''
+  const startedAtRevision = revision.value
+  activeRequest = new AbortController()
   try {
-    const response = await $fetch<unknown>('/api/reports/weekly', { method: 'POST', body: request, retry: 0 })
+    const response = await $fetch<unknown>('/api/reports/weekly', { method: 'POST', body: request, retry: 0, signal: activeRequest.signal })
+    if (startedAtRevision !== revision.value) return
     store.accept(weeklyResponseSchema.parse(response), request)
   } catch { errorMessage.value = '보고서를 생성하지 못했습니다. 조건과 연결 상태를 확인하고 다시 시도해 주세요. 기존 초안은 유지됩니다.' }
-  finally { busy.value = false }
+  finally { busy.value = false; activeRequest = undefined }
 }
 function requestGeneration() {
   if (busy.value) return
@@ -108,9 +118,9 @@ async function copyMarkdown() {
 </script>
 <template>
   <div class="page-content report-page">
-    <div class="page-heading"><div><p class="eyebrow">Weekly Report</p><h1>주간 보고서</h1><p class="page-description">기간별 업무를 검토·수정하고 서식 또는 일반 텍스트로 복사하세요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · Mock</UBadge></div>
-    <p class="report-policy">한국 시간 기준 마지막 수정일(updatedAt)로 구분합니다. 과거 상태·실제 완료일·주간 계획을 의미하지 않습니다. 완료담당은 현재 이슈 담당자이며 실제 완료 행위자와 다를 수 있습니다.</p>
-    <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>기본 양식만 이 브라우저에 저장합니다. 보고서에서는 월 기준 공통 표 한 개로 사용합니다. 실제 회사 데이터·인증정보는 입력하지 마세요.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">기본 양식 저장</UButton><p role="status">{{ templateMessage }}</p></details>
+    <div class="page-heading"><div><p class="eyebrow">Weekly Report</p><h1>주간 보고서</h1><p class="page-description">기간별 업무를 검토·수정하고 서식 또는 일반 텍스트로 복사하세요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · {{ isPrivate ? '로컬 Jira' : 'Mock' }}</UBadge></div>
+    <p class="report-policy">Jira 기한으로 전주·금주를 구분합니다. 시작일·종료일을 모두 포함하며 기한 미지정은 보고서에서 숨깁니다. 기한은 예정 일정이며 실제 수행·완료일을 뜻하지 않습니다. 완료담당은 현재 이슈 담당자이며 실제 완료 행위자와 다를 수 있습니다.</p>
+    <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>{{ canPersistTemplate ? '저장 버튼을 누른 TO 기본 양식만 이 브라우저에 저장합니다. Jira 연결·해제·재조회와 관계없이 유지됩니다. 인증정보는 입력하지 마세요.' : '모드를 확인하지 못해 저장이 제한됩니다. 입력값은 유지합니다.' }} 보고서에서는 월 기준 공통 표 한 개로 사용합니다.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">{{ canPersistTemplate ? '기본 양식 저장' : '기본 양식 적용' }}</UButton><p role="status">{{ templateMessage }}</p></details>
     <form class="data-panel report-form" :aria-busy="busy" @submit.prevent="requestGeneration">
       <div class="report-periods"><fieldset v-for="period in periods" :key="period.key" :disabled="busy"><legend>{{ period.label }}</legend><div class="report-date-row"><label :for="`${period.key}-start`">시작일<input :id="`${period.key}-start`" v-model="store.request[period.key].startDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label><label :for="`${period.key}-end`">종료일<input :id="`${period.key}-end`" v-model="store.request[period.key].endDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label></div></fieldset></div>
       <fieldset class="report-projects" :disabled="busy || projects.status.value === 'pending'"><legend>프로젝트 <small>선택하지 않으면 전체</small></legend><label v-for="project in projects.data.value?.projects ?? []" :key="project.key"><input v-model="store.request.projectKeys" type="checkbox" :value="project.key">{{ project.name }}</label></fieldset>
@@ -124,7 +134,9 @@ async function copyMarkdown() {
     </form>
     <template v-if="store.report">
       <p v-if="changedConditions" class="report-policy" role="status">선택 조건이 생성 당시와 다릅니다. 아래 결과와 근거는 생성 당시 조건을 기준으로 합니다.</p>
-      <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">Mock 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 기간 제외 {{ store.report.periodExcludedCount }}건 (총 제외 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
+      <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">{{ isPrivate ? 'Jira 조회' : 'Mock' }} 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 기한이 기간 밖 {{ store.report.periodExcludedCount }}건 · 기한 미지정 숨김 {{ store.report.undatedIssues?.length ?? 0 }}건 (기간 본문 미포함 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
+      <ReportPeriodDiagnostics v-if="store.report.basis === 'dueDate'" :report="store.report" />
+      <p v-else role="status">기한 기준·새 양식을 적용하려면 보고서를 다시 생성하세요. 현재 편집한 초안은 유지됩니다.</p>
       <section class="data-panel"><h2>월 기준 공통 TO 표</h2><p>보고서 상단에 한 번 표시합니다. 기준 월은 TO 표에만 적용되며 전주·금주 업무 조회 기간은 바꾸지 않습니다. 월별 이력은 저장하지 않습니다.</p><label class="report-month">TO 기준 월<input id="to-month" v-model="store.month" type="month" required :disabled="busy" :aria-invalid="!toMonthSchema.safeParse(store.month).success" :aria-describedby="!toMonthSchema.safeParse(store.month).success ? 'to-month-error' : undefined"></label><p v-if="!toMonthSchema.safeParse(store.month).success" id="to-month-error" role="alert">TO 기준 월을 선택하세요.</p><ToTableEditor v-model="store.table" label="공통 TO" :disabled="busy" /></section>
       <div class="report-actions"><UButton :disabled="busy || copyBusy || !documentValid" @click="copyReport(true)">서식 복사</UButton><UButton color="neutral" variant="outline" :disabled="busy || copyBusy || !documentValid" @click="copyReport(false)">일반 텍스트 복사</UButton></div>
       <textarea v-if="fallbackText" ref="fallbackEditor" v-model="fallbackText" aria-label="직접 복사용 텍스트" readonly class="copy-fallback" />

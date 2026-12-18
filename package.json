@@ -6,7 +6,8 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "nuxt dev --host 127.0.0.1",
+    "dev": "node scripts/dev-workspace.mjs",
+    "dev:mock": "node scripts/dev-workspace.mjs --mock",
     "build": "nuxt build",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
@@ -19,7 +20,11 @@
     "test:mvp": "node scripts/check-mvp.mjs",
     "test:deployment": "node scripts/check-deployment.mjs",
     "dev:jira": "node scripts/dev-private-jira.mjs",
-    "test:jira": "node scripts/check-private-jira.mjs"
+    "test:jira": "node scripts/check-private-jira.mjs",
+    "test:source": "node scripts/check-workspace-source.mjs",
+    "test:review": "node scripts/check-uat025-fixes.mjs",
+    "test:labels": "node scripts/check-labels.mjs",
+    "test:due": "node scripts/check-due-report.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",

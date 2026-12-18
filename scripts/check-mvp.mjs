@@ -57,7 +57,7 @@ async function userFlow(width, browser) {
     page.on('console', message => { if (/hydration/i.test(message.text())) errors.push(message.text()) })
     await page.goto(baseURL)
     await page.waitForURL('**/dashboard')
-    await expect(page.getByTestId('issue-row')).toHaveCount(6)
+    await expect(page.getByTestId('issue-row')).toHaveCount(22)
     const initial = await (await page.request.get(`${baseURL}/api/issues`)).json()
     const projects = await (await page.request.get(`${baseURL}/api/projects`)).json()
     for (const project of projects.projects) {

@@ -7,6 +7,7 @@ export const useReportStore = defineStore('report', () => {
   const markdown = ref('')
   const generatedRequest = ref('')
   const template = ref(emptyToTable())
+  const templateLoaded = ref(false)
   const table = ref(emptyToTable())
   const month = ref(defaultToMonth())
   const remarks = ref('')
@@ -21,5 +22,10 @@ export const useReportStore = defineStore('report', () => {
     original.value = snapshot()
     generatedRequest.value = JSON.stringify(request)
   }
-  return { template, table, month, remarks, request, report, markdown, generatedRequest, dirty, accept }
+  function clearPrivateData() {
+    request.value = defaultWeeklyPeriods(); report.value = null; markdown.value = ''; generatedRequest.value = ''
+    // 사용자가 저장·편집한 기본 양식은 Jira 연결 수명과 분리합니다.
+    table.value = emptyToTable(); remarks.value = ''; original.value = ''; month.value = defaultToMonth()
+  }
+  return { template, templateLoaded, table, month, remarks, request, report, markdown, generatedRequest, dirty, accept, clearPrivateData }
 })

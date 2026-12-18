@@ -2,6 +2,9 @@
 import { navigation } from '~/shared/navigation'
 const route = useRoute()
 const workspace = useWorkspaceStore()
+const { isPrivate } = await useWorkspaceMode()
+if (isPrivate.value) useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }, { name: 'referrer', content: 'no-referrer' }] })
+const revision = useState('workspace-revision', () => 0)
 const current = computed(() => navigation.find(item => item.path === route.path))
 watch(() => route.path, () => workspace.closeNavigation())
 function restoreMenuFocus() {
@@ -22,9 +25,10 @@ function restoreMenuFocus() {
           <UButton id="navigation-trigger" class="mobile-menu" icon="i-lucide-menu" color="neutral" variant="ghost" aria-label="메뉴 열기" @click="workspace.openNavigation" />
           <span class="breadcrumb-root">워크스페이스</span><UIcon class="breadcrumb-root" name="i-lucide-chevron-right" /><span>{{ current?.label ?? '페이지' }}</span>
         </div>
-        <div class="topbar-status"><span class="status-dot" />Mock 모드<span class="topbar-divider" /><span class="stage-label">업무 현황</span></div>
+        <div class="topbar-status"><span class="status-dot" />{{ isPrivate ? '로컬 Jira 모드' : 'Mock 모드' }}<span class="topbar-divider" /><span class="stage-label">업무 현황</span></div>
       </header>
-      <main id="main-content" tabindex="-1"><slot /></main>
+      <JiraWorkspaceConnection v-if="isPrivate" />
+      <main :key="revision" id="main-content" tabindex="-1"><slot /></main>
       <footer class="page-footer"><span>AX WorkHub · 업무 워크스페이스</span><span>프로젝트 현황 · 주간 업무 보고</span></footer>
     </div>
   </div>

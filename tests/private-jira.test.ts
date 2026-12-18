@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mapJiraIssues, jiraUpdatedSchema, jiraPageSchema, unwrapMcpResult, safeJiraShape, safeJiraValidation } from '../shared/private-jira'
+import { mapDisciplineLabels, mapJiraIssues, jiraFields, jiraUpdatedSchema, jiraPageSchema, unwrapMcpResult, safeJiraShape, safeJiraValidation } from '../shared/private-jira'
+import { formatDiscipline } from '../shared/issues'
 import { privateJiraEnabled, validLocalRequest } from '../server/utils/private-jira-guard'
 import { MemoryOAuthProvider, checkOAuthState, loadJira } from '../server/utils/private-jira-session'
 import { privateJiraErrorMessage } from '../shared/private-jira-errors'
@@ -35,6 +36,42 @@ test('부분 페이지 토큰 누락·MCP 오류를 거부한다', () => {
   assert.throws(() => unwrapMcpResult({ isError: true, content: [{ type: 'text', text: '실제 내용' }] }), /^Error: MCP 조회 실패$/)
   assert.deepEqual(unwrapMcpResult({ content: [{ type: 'text', text: '{"data":{"issues":[]}}' }] }), { issues: [] })
 })
+
+test('사용자가 지정한 한국어 직무 레이블만 정확히 매핑한다', () => {
+  for (const [labels, discipline] of [
+    [['기획'], 'PLAN'], [['프론트엔드'], 'FE'], [['백엔드'], 'BE'],
+    [['프론트엔드', '백엔드'], 'FE_BE'], [[' 백엔드 ', '백엔드', '가상 일반 레이블'], 'BE'],
+  ] as const) {
+    assert.deepEqual(mapDisciplineLabels([...labels]), { discipline, disciplineMapping: 'mapped' })
+  }
+  assert.equal(formatDiscipline('PLAN'), '기획')
+  assert.equal(formatDiscipline('FE_BE'), 'FE/BE')
+  assert.equal(formatDiscipline(null), '직무 미분류')
+  assert.ok(jiraFields.includes('labels'))
+  assert.deepEqual(mapDisciplineLabels(['frontend', 'FE', '프론트엔드개선']), { discipline: null, disciplineMapping: 'unmapped' })
+})
+
+test('Jira 기한은 달력 날짜로 검증하고 미수신·null은 추정 없이 미지정으로 둔다', () => {
+  assert.ok(jiraFields.includes('duedate'))
+  assert.equal(mapJiraIssues([{ ...issue(), fields: { ...issue().fields, duedate: '2027-01-31' } }]).issues[0]?.dueDate, '2027-01-31')
+  for (const duedate of [undefined, null]) assert.equal(mapJiraIssues([{ ...issue(), fields: { ...issue().fields, duedate } }]).issues[0]?.dueDate, undefined)
+  for (const duedate of ['2026-02-30', '2026-12-21T00:00:00Z', '']) assert.throws(() => mapJiraIssues([{ ...issue(), fields: { ...issue().fields, duedate } }]))
+})
+
+test('레이블 없음·미등록·기획/개발 충돌은 추측 없이 구분한다', () => {
+  for (const labels of [undefined, null, [], [' ', '']]) assert.deepEqual(mapDisciplineLabels(labels), { discipline: null, disciplineMapping: 'missing' })
+  for (const labels of [['기획', '프론트엔드'], ['기획', '백엔드'], ['기획', '프론트엔드', '백엔드']]) {
+    assert.deepEqual(mapDisciplineLabels(labels), { discipline: null, disciplineMapping: 'conflict' })
+  }
+  const withLabels = { ...issue(), fields: { ...issue().fields, labels: ['기획', 'private-unrelated-label'] } }
+  const result = mapJiraIssues([withLabels])
+  assert.equal(result.issues[0]?.discipline, 'PLAN')
+  assert.equal(result.issues[0]?.disciplineMapping, 'mapped')
+  assert.doesNotMatch(JSON.stringify(result), /private-unrelated-label|labels/)
+  assert.equal(mapJiraIssues([{ ...issue(), fields: { ...issue().fields, labels: null } }]).issues[0]?.disciplineMapping, 'missing')
+  assert.throws(() => mapJiraIssues([{ ...issue(), fields: { ...issue().fields, labels: '기획' } }]))
+  assert.throws(() => mapJiraIssues([{ ...issue(), fields: { ...issue().fields, labels: [123] } }]))
+})
 test('Jira의 +0900 시간대를 ISO로 정규화하고 시간대 없는 날짜는 거부한다', () => {
   const compact = { ...issue(), fields: { ...issue().fields, updated: '2026-12-17T09:00:00.000+0900' } }
   assert.equal(mapJiraIssues([compact]).issues[0]?.updatedAt, '2026-12-17T00:00:00.000Z')
@@ -57,7 +94,7 @@ test('사용자 오류 안내는 검증된 코드만 사용하고 외부 오류 
   assert.doesNotMatch(privateJiraErrorMessage({ data: { data: { code: 'untrusted' }, message: 'secret' } }), /secret/)
 })
 test('계약 진단은 업무 값·자유 키·검증 메시지를 포함하지 않는다', () => {
-  const shape = JSON.stringify(safeJiraShape({ data: { issues: [{ key: 'LOCAL-999', fields: { summary: 'sensitive-title', assignee: { displayName: 'sensitive-name' } } }] }, 'sensitive-key': 'sensitive-value' }))
+  const shape = JSON.stringify(safeJiraShape({ data: { issues: [{ key: 'LOCAL-999', fields: { summary: 'sensitive-title', labels: ['sensitive-label'], assignee: { displayName: 'sensitive-name' } } }] }, 'sensitive-key': 'sensitive-value' }))
   assert.doesNotMatch(shape, /sensitive|LOCAL-999/)
   assert.match(shape, /summary/)
   try { jiraPageSchema.parse({ issues: [], isLast: 'sensitive-value' }) } catch (error) {
@@ -81,7 +118,7 @@ test('OAuth state는 만료·다른 세션·유니코드 입력을 거부하고 
 })
 function fakeSession(pages: unknown[]) {
   const calls: unknown[] = []
-  const session = { client: { callTool: async (call: unknown) => { calls.push(call); return { structuredContent: pages.shift() } } }, tool: 'searchJiraIssuesUsingJql', closed: false, expires: Date.now() + 60_000 } as unknown as Parameters<typeof loadJira>[0]
+  const session = { client: { callTool: async (call: unknown) => { calls.push(call); return { structuredContent: pages.shift() } } }, tool: 'searchJiraIssuesUsingJql', closed: false } as unknown as Parameters<typeof loadJira>[0]
   return { session, calls }
 }
 test('직접 MCP 응답의 분 단위 날짜가 포장 해제·페이지 검증·도메인 정규화를 통과한다', async () => {
@@ -98,6 +135,19 @@ test('전체 조회는 모든 페이지 완료 후 확정하며 읽기 검색만
   assert.equal(result.issues.length, 2)
   assert.equal(calls.length, 2)
   assert.ok(calls.every(call => (call as { name: string }).name === 'searchJiraIssuesUsingJql'))
+})
+
+test('로컬 세션은 31분이 지나도 조회 가능하고 명시적 해제는 계속 차단한다', async () => {
+  const now = Date.now
+  const startedAt = now()
+  const { session } = fakeSession([{ issues: [issue()], isLast: true }])
+  try {
+    Date.now = () => startedAt + 31 * 60_000
+    assert.equal((await loadJira(session, true)).complete, true)
+    session.closed = true
+    await assert.rejects(loadJira(session, true))
+    assert.equal(session.snapshot, undefined)
+  } finally { Date.now = now }
 })
 test('표본은 불완전 상태로 남고 반복 토큰과 해제 후 응답을 저장하지 않는다', async () => {
   const sample = fakeSession([{ issues: [], isLast: false, nextPageToken: 'next' }])

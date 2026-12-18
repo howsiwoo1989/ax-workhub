@@ -36,12 +36,12 @@ try {
       Storage.prototype.setItem = function (key, value) { window.__storageWrites.push(String(value)); return original.call(this, key, value) }
     })
     page.on('pageerror', () => storageWrites++)
-    await page.route('**/api/private-jira/status', route => route.fulfill({ json: { connected: true, expiresAt: Date.now() + 60_000 } }))
+    await page.route('**/api/private-jira/status', route => route.fulfill({ json: { connected: true, expiresAt: null } }))
     await page.route('**/api/private-jira/disconnect', route => route.fulfill({ json: { disconnected: true } }))
     await page.route('**/api/private-jira/issues', async route => {
       if (scenario === 'error') return route.fulfill({ status: 502, json: { data: { code: 'JIRA_RESPONSE_INVALID' } } })
       if (scenario === 'pending') await new Promise(resolve => setTimeout(resolve, 700))
-      return route.fulfill({ json: { issues: scenario === 'empty' ? [] : [{ key: 'LOCAL-1', project: { key: 'LOCAL', name: '합성 프로젝트' }, summary: '합성 업무 <script>금지</script>', status: 'unknown', sourceStatus: '합성 상태', assignee: null, discipline: null, updatedAt: '2026-12-17T00:00:00.000Z' }], duplicateCount: 0, complete: scenario !== 'sample', dataAsOf: '2026-12-17T00:00:00.000Z' } })
+      return route.fulfill({ json: { issues: scenario === 'empty' ? [] : [{ key: 'LOCAL-1', project: { key: 'LOCAL', name: '합성 프로젝트' }, summary: '합성 업무 <script>금지</script>', status: 'unknown', sourceStatus: '합성 상태', assignee: null, discipline: null, dueDate: '2026-12-16', updatedAt: '2026-12-17T00:00:00.000Z' }], duplicateCount: 0, complete: scenario !== 'sample', dataAsOf: '2026-12-17T00:00:00.000Z' } })
     })
     await page.goto(`${base}/private-jira`)
     await page.getByRole('button', { name: '20개 표본 조회' }).click()

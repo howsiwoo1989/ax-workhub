@@ -14,7 +14,7 @@ try {
     assert.equal(new URL(response.url).origin, new URL(baseURL).origin, '외부 로그인 페이지로 이동하지 않음')
   }
   const before = await (await fetch(`${baseURL}/api/issues`)).json()
-  assert.equal(before.issues.length, 6)
+  assert.equal(before.issues.length, 22)
   for (const width of [375, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] })
     try {
@@ -22,7 +22,7 @@ try {
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
       await page.goto(`${baseURL}/dashboard`)
-      await expect(page.getByTestId('total-count')).toHaveText('6')
+      await expect(page.getByTestId('total-count')).toHaveText('22')
       await expect(page.getByRole('img', { name: /^업무 상태 차트:/ })).toBeVisible()
       await page.goto(`${baseURL}/ai-report`)
       await page.waitForLoadState('networkidle')

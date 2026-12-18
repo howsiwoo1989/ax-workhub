@@ -1,5 +1,5 @@
 export const privateJiraMessages = {
-  SESSION_REQUIRED: '로컬 연결이 만료되거나 서버가 다시 시작됐습니다. 연결을 해제한 뒤 Atlassian 계정으로 다시 연결해 주세요.',
+  SESSION_REQUIRED: '로컬 연결을 찾을 수 없거나 인증이 만료됐습니다. 서버 재시작·연결 해제 여부를 확인하고 Atlassian 계정으로 다시 연결해 주세요.',
   JIRA_RESPONSE_INVALID: 'Jira 응답 형식을 확인하지 못했습니다. 연결을 해제한 뒤 다시 연결해 주세요.',
   JIRA_QUERY_FAILED: 'Jira 조회를 완료하지 못했습니다. LOCAL 사이트 접근 동의와 계정 권한을 확인해 주세요.',
   JIRA_INCOMPLETE: '전체 페이지를 가져오지 못했습니다. 기존 결과는 유지되며 새 보고서는 생성하지 않습니다.',

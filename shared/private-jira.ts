@@ -3,7 +3,7 @@ import { normalizeIssues } from './issues'
 
 export const JIRA_SITE = 'https://example.atlassian.net'
 export const JIRA_PROJECT = 'LOCAL'
-export const jiraFields = ['summary', 'project', 'status', 'assignee', 'updated']
+export const jiraFields = ['summary', 'project', 'status', 'assignee', 'updated', 'labels', 'duedate', 'duedate']
 export const jiraJql = 'project = LOCAL ORDER BY updated DESC, key ASC'
 // MCP는 초를 생략한 분 단위 문자열도 반환합니다. 두 정밀도를 명시적으로
 // 검증하며 시간대 없는 값·잘못된 달력 날짜를 Date.parse로 느슨하게 허용하지 않습니다.
@@ -19,6 +19,8 @@ const rowSchema = z.object({
     status: z.object({ name: z.string(), statusCategory: z.object({ key: z.string() }).nullish() }).nullish(),
     assignee: z.object({ accountId: z.string(), displayName: z.string().nullish() }).nullish(),
     updated: jiraUpdatedSchema,
+    labels: z.array(z.string()).nullish(),
+    duedate: z.iso.date().nullish(),
   }),
 })
 export const jiraPageSchema = z.object({
@@ -26,6 +28,17 @@ export const jiraPageSchema = z.object({
 }).superRefine((page, ctx) => {
   if (!page.isLast && !page.nextPageToken) ctx.addIssue({ code: 'custom', message: '페이지 토큰 누락' })
 })
+export function mapDisciplineLabels(labels?: string[] | null) {
+  const values = new Set((labels ?? []).map(value => value.trim()).filter(Boolean))
+  if (!values.size) return { discipline: null, disciplineMapping: 'missing' } as const
+  const plan = values.has('기획'), fe = values.has('프론트엔드'), be = values.has('백엔드')
+  if (plan && (fe || be)) return { discipline: null, disciplineMapping: 'conflict' } as const
+  if (plan) return { discipline: 'PLAN', disciplineMapping: 'mapped' } as const
+  if (fe && be) return { discipline: 'FE_BE', disciplineMapping: 'mapped' } as const
+  if (fe) return { discipline: 'FE', disciplineMapping: 'mapped' } as const
+  if (be) return { discipline: 'BE', disciplineMapping: 'mapped' } as const
+  return { discipline: null, disciplineMapping: 'unmapped' } as const
+}
 export function mapJiraIssues(input: unknown) {
   const rows = z.array(rowSchema).parse(input)
   return normalizeIssues(rows.map(({ key, fields: f }) => ({
@@ -33,7 +46,8 @@ export function mapJiraIssues(input: unknown) {
     status: ({ new: 'todo', indeterminate: 'in_progress', done: 'done' } as Record<string, string>)[f.status?.statusCategory?.key ?? ''] ?? 'unknown',
     sourceStatus: f.status?.name.trim() || '알 수 없음',
     assignee: f.assignee?.accountId.trim() ? { id: f.assignee.accountId.trim(), displayName: f.assignee.displayName?.trim() || '알 수 없음' } : null,
-    discipline: null, updatedAt: f.updated,
+    ...mapDisciplineLabels(f.labels), updatedAt: f.updated,
+    ...(f.duedate ? { dueDate: f.duedate } : {}),
   })))
 }
 
@@ -57,12 +71,12 @@ export function safeJiraShape(input: unknown, depth = 0): unknown {
   if (input === null) return 'null'
   if (Array.isArray(input)) return { type: 'array', length: input.length, first: depth < 4 ? safeJiraShape(input[0], depth + 1) : undefined }
   if (typeof input !== 'object') return typeof input
-  const allowed = ['data', 'result', 'content', 'structuredContent', 'isError', 'type', 'text', 'issues', 'isLast', 'nextPageToken', 'key', 'fields', 'summary', 'project', 'name', 'status', 'statusCategory', 'assignee', 'accountId', 'displayName', 'updated', 'total', 'startAt', 'maxResults']
+  const allowed = ['data', 'result', 'content', 'structuredContent', 'isError', 'type', 'text', 'issues', 'isLast', 'nextPageToken', 'key', 'fields', 'summary', 'project', 'name', 'status', 'statusCategory', 'assignee', 'accountId', 'displayName', 'updated', 'labels', 'duedate', 'total', 'startAt', 'maxResults']
   const entries = Object.entries(input as Record<string, unknown>)
   return { type: 'object', unknownKeys: entries.filter(([key]) => !allowed.includes(key)).length,
     fields: Object.fromEntries(entries.filter(([key]) => allowed.includes(key)).map(([key, value]) => [key, depth < 4 ? safeJiraShape(value, depth + 1) : typeof value])) }
 }
 export function safeJiraValidation(error: unknown) {
-  const allowed = new Set(['data', 'result', 'content', 'structuredContent', 'issues', 'isLast', 'nextPageToken', 'key', 'fields', 'summary', 'project', 'name', 'status', 'statusCategory', 'assignee', 'accountId', 'displayName', 'updated'])
+  const allowed = new Set(['data', 'result', 'content', 'structuredContent', 'issues', 'isLast', 'nextPageToken', 'key', 'fields', 'summary', 'project', 'name', 'status', 'statusCategory', 'assignee', 'accountId', 'displayName', 'updated', 'labels', 'duedate'])
   return error instanceof z.ZodError ? error.issues.slice(0, 8).map(issue => ({ code: issue.code, path: issue.path.map(key => typeof key === 'number' ? '*' : allowed.has(String(key)) ? key : '?') })) : [{ code: error instanceof SyntaxError ? 'invalid_json' : 'response_error' }]
 }
