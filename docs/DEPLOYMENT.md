@@ -118,3 +118,12 @@ npm run test:deployment
 - 범위: 공개 배포 데이터는 가상 Mock입니다. 실제 Jira 토큰/내용은 공개 환경에 등록하거나 업로드하지 않았습니다. Codex 자동 검증과 사용자 실기기 검수·실제 편집기 호환·운영 성과를 구분합니다.
 
 이 근거 문서의 후속 push도 Git 자동 배포 완료·공개 Mock/전용 경로 차단을 확인합니다. 기능 코드는 변경하지 않으며 최종 문서 커밋 SHA·Vercel 체크는 작업 완료 보고에서 제공합니다.
+
+## PM-040 — Google Workspace UI 배포 (2026-12-19)
+
+- 승인: 사용자 “커밋 배포 진행해줘”. UI 변경과 관련 문서·검증 근거만 포함했으며 INTERVIEW 문서는 기존 정책대로 로컬에 보존합니다. 원격 fetch 결과 차이는 0/0이었습니다.
+- 기능 커밋: d775c2f710ab5f3be8cceb0618d5f52686a9a2a8. main push 후 동일 SHA의 Vercel 체크가 pending에서 success(Deployment has completed)로 전환됐습니다. [배포 체크](https://vercel.com/howsiwoo/ax-workhub/5jXpkitdenkwtuYGZj54bAC5MYUX), [커밋 배포 근거](evidence/git-deployment-pm040-results.json).
+- 사전 검증: 타입 검사·단위 57개·Vercel preset 빌드 통과. 구현 시 수행한 Node 서버 빌드·전체 MVP 회귀 결과는 ACCEPTANCE PM-040을 따릅니다. 기존 Zod PURE 주석 경고는 유지합니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. 375px·1440px에서 배경 #F8F9FA·Primary #1A73E8·사이드바 240px·상단바 56px·카드 모서리 8px·가로 넘침 없음을 실제 계산된 스타일로 확인했습니다. 업무 22건과 차트 로딩 완료, 로컬 Jira 전용 6개 경로의 404도 확인했습니다. [공개 UI 근거](evidence/public-pm040-results.json).
+- 공개 기능 회귀: 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장·새로고침·원본 불변이 Chromium 375px·1440px에서 통과했습니다. 과거 결과를 보존하고 [이번 배포 결과](evidence/deployment-pm040-results.json)를 별도로 기록합니다.
+- Codex 자동 검증이며 사용자 실기기 검사·실제 회사 데이터 검증을 대신하지 않습니다. 공개 데이터는 합성 Mock입니다. 이번 근거 문서 후속 push도 배포 완료와 공개 동작을 확인하며 최종 커밋은 완료 보고에서 제공합니다.
