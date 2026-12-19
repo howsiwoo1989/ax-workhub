@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "startedAt": "2026-12-18T05:25:42.256Z",
-  "completedAt": "2026-12-18T05:26:25.241Z",
+  "startedAt": "2026-12-19T09:25:16.379Z",
+  "completedAt": "2026-12-19T09:25:55.030Z",
   "baseURL": "http://127.0.0.1:3010",
-  "node": "v22.24.0",
+  "node": "v26.15.1",
   "platform": "win32",
   "browser": "161.0.8219.4",
   "widths": [

@@ -11,6 +11,7 @@
     "build": "nuxt build",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "check": "npm run typecheck",
     "postinstall": "nuxt prepare",
     "test:layout": "node scripts/check-layout.mjs",
     "test": "tsx --test tests/*.test.ts",

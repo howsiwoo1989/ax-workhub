@@ -87,7 +87,7 @@ try {
       await expect(busyButton).toBeDisabled()
       await expect(busyButton).toHaveAttribute('aria-busy', 'true')
       await expect(busyButton).toHaveCSS('cursor', 'not-allowed')
-      await expect(busyButton).toHaveCSS('background-color', 'rgb(226, 232, 240)')
+      await expect(busyButton).toHaveCSS('background-color', 'rgb(218, 220, 224)')
       await expect.poll(() => requests).toEqual({ projects: 1, issues: 1, dashboard: 1 })
       await busyButton.dispatchEvent('click')
       await busyButton.evaluate(button => button.click())

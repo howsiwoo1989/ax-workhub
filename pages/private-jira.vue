@@ -103,14 +103,14 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.private-jira-page { max-width: 1100px; margin: auto; padding: 24px; color: #172033; }
+.private-jira-page { max-width: 1100px; margin: auto; padding: 24px; color: var(--workspace-text); }
 h1 { font-size: 1.8rem; font-weight: 700; } h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
-p { margin: 10px 0; overflow-wrap: anywhere; } section { margin-top: 24px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; }
+p { margin: 10px 0; overflow-wrap: anywhere; } section { margin-top: 24px; border: 1px solid var(--workspace-border); border-radius: 8px; padding: 20px; }
 .private-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
-button { padding: 10px 14px; border: 1px solid #64748b; border-radius: 6px; background: white; cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-li { padding: 14px 0; border-bottom: 1px solid #cbd5e1; overflow-wrap: anywhere; }
-textarea { display: block; width: 100%; margin: 12px 0; border: 1px solid #64748b; padding: 12px; }
-.private-dates { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; } input { border: 1px solid #64748b; padding: 8px; min-width: 0; }
+button { padding: 10px 14px; border: 1px solid var(--workspace-border); border-radius: 6px; background: var(--workspace-surface); cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--workspace-primary); outline-offset: 2px; }
+li { padding: 14px 0; border-bottom: 1px solid var(--workspace-border); overflow-wrap: anywhere; }
+textarea { display: block; width: 100%; margin: 12px 0; border: 1px solid var(--workspace-border); padding: 12px; }
+.private-dates { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; } input { border: 1px solid var(--workspace-border); padding: 8px; min-width: 0; }
 @media (max-width: 480px) { .private-jira-page { padding: 16px; } section { padding: 12px; } .private-dates { display: grid; grid-template-columns: 1fr; } }
 </style>

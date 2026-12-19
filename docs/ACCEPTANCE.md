@@ -477,3 +477,12 @@ AC-037·038 최종 후속: 단독 재실행한 test:mvp는 단위 56개·기존 
 ### AC-039 공개 배포 검증
 
 PM-039 기능 커밋 f5b60900a6e29552c05ba8087a8454a9ebf6ece7의 Vercel 체크 success와 공개 도메인의 실제 보고서 반복 문구 비노출·공통 설명 유지·Mock 22건·Jira 전용 경로 6개 차단을 확인했습니다. Chromium 375px/1440px 배포 검사도 통과했습니다. DEPLOYMENT PM-039 및 evidence/public-pm039-results.json·deployment-pm039-results.json을 근거로 사용하며 기존 사용자 체크·검수 환경은 임의로 채우지 않습니다.
+
+## Google Workspace UI 리디자인 — PM-040 (2026-12-19)
+
+- 범위: 공통 CSS 토큰·Nuxt UI blue/gray·차트 및 로컬 Jira 색상, 240px 사이드바·56px 상단바, 8px 이하 모서리, 그라데이션·그림자·카드 이동 효과 제거. 기존 라우트·기능·반응형 분기를 보존합니다.
+- 검증: `npm run check`, `npm test` 57/57, Node 서버 및 Vercel preset의 `npm run build` 통과. `test:layout` 및 프로덕션 서버의 `test:mvp`에서 375px·1440px 메뉴·키보드·가로 넘침·필터·차트·로딩·빈 결과·오류·보고서 편집·복사 성공/실패·TO 저장 실패·전체 흐름·기초 접근성 통과. 상세 결과는 evidence/mvp-results.json입니다.
+- 테스트 변경: check-issues.mjs의 비활성 버튼 색상 기대값만 새 회색 RGB(218, 220, 224)로 변경했으며 검사 조건은 유지했습니다.
+- 실행 이력: 최초 Nuxt 병행 실행의 생성 파일 충돌·빌드 잠금은 서버 종료 후 순차 재실행으로 해결했습니다. 초기 개발 서버의 메뉴 대기·스크린샷 오류와 잘못된 기본 포트, 이전 색상 기대값을 해소한 후 프로덕션 서버에서 최종 통과했습니다.
+- 제한: Zod PURE 주석 경고는 유지됩니다. 로컬 Node v26.15.1이며 engines 지정 Node 22의 로컬 실행·타 브라우저·실제 Jira 시각 검수·전체 접근성 표준 판정은 미실행입니다.
+- 승인: 사용자 “커밋 배포 진행해줘”로 이번 UI 변경의 커밋·main push·공개 Mock 배포를 승인했습니다. 사용자 직접 실기기 검수와 구분하며 배포 결과는 DEPLOYMENT에서 관리합니다.

@@ -12,7 +12,7 @@ function render() {
   chart = undefined
   if (!canvas.value) return
   try {
-    chart = new Chart(canvas.value, { type: 'doughnut', data: { labels: statuses.map(s => statusLabels[s]), datasets: [{ data: statuses.map(s => props.counts[s]), backgroundColor: ['#94a3b8', '#3b82f6', '#059669', '#b7791f'], borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false } })
+    chart = new Chart(canvas.value, { type: 'doughnut', data: { labels: statuses.map(s => statusLabels[s]), datasets: [{ data: statuses.map(s => props.counts[s]), backgroundColor: ['muted', 'info', 'success', 'warning'].map(token => getComputedStyle(canvas.value!).getPropertyValue(`--workspace-${token}`).trim()), borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false } })
     emit('ready')
   } catch {
     // 초기화 실패가 로딩 표시를 영구 유지하거나 텍스트 건수를 가리지 않게 합니다.
