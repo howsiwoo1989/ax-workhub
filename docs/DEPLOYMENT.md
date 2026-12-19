@@ -148,3 +148,13 @@ npm run test:deployment
 - 어시스턴트: 공개 375px·1440px에서 규칙 기반 Mock 표시·초안 생성·수정·화면 내 확정 해제·복사 실패·빈 결과·복구·API 오류 시 초안 보존이 통과했습니다. 실제 생성 중 브라우저의 외부 LLM 제공자 요청은 0회였으며 [규칙 기반 확인](evidence/assistant-policy-pm047-results.json)을 기록했습니다. 서버 경계는 기존 소스 회귀/빌드 검사와 함께 판단하며 브라우저 관찰만으로 서버 전체 통신을 판정하지 않습니다.
 - 공개 경계: Mock 22건·기존 Google Workspace 스타일·가로 넘침 없음·차트 로딩 완료·로컬 Jira 전용 6개 경로의 404를 확인했습니다. [공개 확인](evidence/public-pm047-results.json).
 - 제한: Codex 자동 배포 검증이며 사용자 실기기 인수·실제 사내 데이터 처리·LLM 품질 Go·운영 ROI를 뜻하지 않습니다. 마지막 근거 문서 push도 배포 완료와 공개 동작을 확인하고 최종 SHA는 완료 보고에 제공합니다.
+
+## PM-048 — 샘플 TO·블루 차트·최신 문서 배포 (2026-12-19)
+
+- 승인: 사용자 “배포 진행해줘”. 현재 변경의 릴리스 승인으로 확인하며 직접 UAT 수행을 소급하지 않습니다. fetch 결과 HEAD/origin/main 차이 0/0. 승인한 코드·문서만 커밋했으며 개인 INTERVIEW·인증정보·로컬 원장·캐시는 제외했습니다.
+- 기능 커밋: 2ba660dacafb4f87859e36a119c7c7037677fd1b. main push 후 같은 SHA의 Vercel 체크가 pending → success(Deployment has completed)로 전환됐습니다. [배포 체크](https://vercel.com/howsiwoo/ax-workhub/G5JJu7VWWXhx7vBqEfbosUXCmcMG), [Git 배포 근거](evidence/git-deployment-pm048-results.json).
+- 최종 타입 검사·단위 86/86·Vercel preset 프로덕션 빌드 통과. 기존 Zod Rollup 주석 경고는 유지합니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. 인증 없는 Chromium 375px·1440px에서 샘플 TO의 키보드 실행·생성 활성·보고서 생성·자동 저장 없음·기존 입력 보호·차트와 범례 토큰 일치·가로 넘침 없음·페이지 오류 0건을 확인했습니다. 공개 모드는 Mock이며 로컬 Jira 전용 6개 경로 모두 404입니다. [공개 기능 근거](evidence/public-pm048-results.json).
+- 기존 주요 화면/API·보고서 근거·서식 클립보드·기본 양식 명시 저장/새로고침·원본 불변도 두 화면 크기에서 통과했습니다. [배포 회귀 근거](evidence/deployment-pm048-results.json).
+- 초기 검사 시도는 SSR 버튼의 hydration 준비 전 키 입력과 프로덕션 CSS hex 소문자 변환에 따른 검사 실패였습니다. networkidle 대기·색상 대소문자 정규화로 검사 코드를 보정한 뒤 통과했으며 제품 코드는 추가 변경하지 않았습니다. [초기 시도](evidence/public-pm048-initial-attempt.json), [색상 검사 시도](evidence/public-pm048-color-attempt.json)를 보존합니다.
+- Codex 공개 자동 검증이며 실기기·스크린리더·실제 Jira·운영 ROI 검수는 아닙니다. 외부 LLM 호출·실제 데이터 전송 없이 규칙 기반을 유지합니다. 과거 인수/검증 대기 문구는 당시 상태이며 이번 배포 승인은 PM_LOG 후속 기록을 따릅니다. 근거 문서 후속 push도 동일 SHA의 Vercel 완료·공개 동작을 확인하며 최종 SHA는 완료 보고에 제공합니다.

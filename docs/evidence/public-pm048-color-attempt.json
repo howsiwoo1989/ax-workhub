@@ -1,0 +1,34 @@
+{
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "checkedAt": "2026-12-19T11:48:15.158Z",
+  "status": "failed",
+  "widths": [],
+  "privateRoutes": [
+    {
+      "path": "/private-jira",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/status",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/connect",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/issues",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/callback",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/disconnect",
+      "status": 404
+    }
+  ],
+  "mode": "mock",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   '#a8b8cc',\n+   '#1a73e8',\n+   '#4275a8',\n+   '#d0d9e3'\n-   '#A8B8CC',\n-   '#1A73E8',\n-   '#4275A8',\n-   '#D0D9E3'\n  ]\n"
+}

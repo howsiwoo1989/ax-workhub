@@ -1,0 +1,34 @@
+{
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "checkedAt": "2026-12-19T11:48:00.241Z",
+  "status": "failed",
+  "widths": [],
+  "privateRoutes": [
+    {
+      "path": "/private-jira",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/status",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/connect",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/issues",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/callback",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/disconnect",
+      "status": 404
+    }
+  ],
+  "mode": "mock",
+  "error": "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('button', { name: '샘플 TO 채우기', exact: true })\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" getByRole('button', { name: '샘플 TO 채우기', exact: true }) with timeout 5000ms\n  - waiting for getByRole('button', { name: '샘플 TO 채우기', exact: true })\n    14 × locator resolved to 1 element\n       - unexpected value \"1\"\n"
+}
