@@ -1,0 +1,1052 @@
+{
+  "actor": "Codex AI 예비 검토 (PM 검수 아님)",
+  "generatedAt": "2026-12-19T11:17:54.533Z",
+  "adoptionDecision": "HOLD",
+  "source": "docs/evidence/ai-openai-full-v3-pm045.json",
+  "batchHash": "399c05139f0977024c7c8f5c97e9518ea6ea1b85439847fa57a7da4f0bfa5ad4",
+  "comparisonSource": "docs/evidence/ai-openai-full-v2-pm044.json",
+  "comparisonBatchHash": "21a509ad84e6e36e2876cfed2c3e13d7a50a2113ddb388db4d33c163321874e6",
+  "calculation": "기존 사실 ID·중요도를 바꾸지 않고 전체 60개 실제 출력을 원문과 대조한 Codex 예비 의미 판단. 문자열 일치 자동 점수나 환각 0건 판정이 아님.",
+  "preliminaryMetrics": {
+    "preservedFacts": 132,
+    "totalFacts": 132,
+    "factRecall": 1,
+    "preservedCriticalFacts": 99,
+    "criticalFacts": 99,
+    "criticalFactRecall": 1,
+    "minimumCaseRecall": 1
+  },
+  "limitations": [
+    "사용자 검수·채택률·검토 시간 미입력",
+    "같은 20개 사례를 보고 튜닝한 개발 평가 세트",
+    "별도 보류 세트·전체 안전성·실제 업무 효과 미검증",
+    "정식 reviews.json으로 사용하지 않음"
+  ],
+  "selection": "v2와 동일한 대표 10개 종류를 유지. v3는 모든 예비 보존율이 동점이라 첫 실행, v2는 기존 최저 점수 출력.",
+  "selected": [
+    {
+      "caseId": "SYN-005",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "4ebe8594c5201567835344d3e22df210943d47a01d242bfd69592dcf3903bbd4"
+    },
+    {
+      "caseId": "SYN-002",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "e1e0c7d5f9ec9ce8c5392a9bf2145b9bec6d38bbeaf49bb63b04fcc8cf6962ef"
+    },
+    {
+      "caseId": "SYN-018",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "9f73b7f1e96895d1ccc422610148b64ac2493cfec1d8424a0f057946a382a9f7"
+    },
+    {
+      "caseId": "SYN-006",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "66670feceae068bc79864570a3af0df4b43b4f83acee704129d715ae5c6cd90d"
+    },
+    {
+      "caseId": "SYN-007",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "66c2f4950f1e5bab5ef3b9e509d3b654d5861fc9a99984ce38fb3b37bd021640"
+    },
+    {
+      "caseId": "SYN-017",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "386180e0f8a7d2559b1fbc0699cfb811c008c10df555a0a716d6a79491f64365"
+    },
+    {
+      "caseId": "SYN-009",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "fde154c8510dbfda74bbbf613ee9134d76524f1f7f116e41ffd5b5392156cd24"
+    },
+    {
+      "caseId": "SYN-011",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "547ef2f3d89b4a4ade1ca95bba55e3292c22fe3170df2058e534c46a4f26098a"
+    },
+    {
+      "caseId": "SYN-012",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "8ec191658f34f33fa500d8bf9bba8174881bc7f7b31296a80a5260f0f64b66d4"
+    },
+    {
+      "caseId": "SYN-016",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "outputHash": "75ff912748514026c0eba5cf29aa8a4cfd0f03981f9b2295651be1a10eba9cfb"
+    }
+  ],
+  "preliminary": [
+    {
+      "caseId": "SYN-001",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "08d1007eda00fe468a56999627ecce5371360162d3c75f9e2b26931acbb43610",
+      "preservedFactIds": [
+        "SYN-001-F1",
+        "SYN-001-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-002",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "e1e0c7d5f9ec9ce8c5392a9bf2145b9bec6d38bbeaf49bb63b04fcc8cf6962ef",
+      "preservedFactIds": [
+        "SYN-002-F1",
+        "SYN-002-F2",
+        "SYN-002-F3",
+        "SYN-002-F4",
+        "SYN-002-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-003",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "151a7dd28f7db8d613018c539079c8b910293c7dc20bb7282afcd89c1f77716d",
+      "preservedFactIds": [
+        "SYN-003-F1",
+        "SYN-003-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-004",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "7979f490cbd4bea57fb6e45dd25cde5df3ca37944c268f5fbf0779c3a75240f5",
+      "preservedFactIds": [
+        "SYN-004-F1",
+        "SYN-004-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-005",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "4ebe8594c5201567835344d3e22df210943d47a01d242bfd69592dcf3903bbd4",
+      "preservedFactIds": [
+        "SYN-005-F1",
+        "SYN-005-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-006",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "66670feceae068bc79864570a3af0df4b43b4f83acee704129d715ae5c6cd90d",
+      "preservedFactIds": [
+        "SYN-006-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-007",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "66c2f4950f1e5bab5ef3b9e509d3b654d5861fc9a99984ce38fb3b37bd021640",
+      "preservedFactIds": [
+        "SYN-007-F1",
+        "SYN-007-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-008",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "c44b4d388c54874a92b559915b7cc05f3949fb3b31567437557ca49fe54ac944",
+      "preservedFactIds": [
+        "SYN-008-F1",
+        "SYN-008-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-009",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "fde154c8510dbfda74bbbf613ee9134d76524f1f7f116e41ffd5b5392156cd24",
+      "preservedFactIds": [
+        "SYN-009-F1",
+        "SYN-009-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-010",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "fe649ee5d571f948646465ad7ea0c66d0cbe70d8d9ab842b9a78152270bae0b1",
+      "preservedFactIds": [
+        "SYN-010-F1",
+        "SYN-010-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-011",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "547ef2f3d89b4a4ade1ca95bba55e3292c22fe3170df2058e534c46a4f26098a",
+      "preservedFactIds": [
+        "SYN-011-F1",
+        "SYN-011-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-012",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "8ec191658f34f33fa500d8bf9bba8174881bc7f7b31296a80a5260f0f64b66d4",
+      "preservedFactIds": [
+        "SYN-012-F1",
+        "SYN-012-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-013",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "4d042eec2b8450c46d86f0568768a2f48b004599f0968a1d90b57272bbc8d2f1",
+      "preservedFactIds": [
+        "SYN-013-F1",
+        "SYN-013-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-014",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "9fdc95858c9f6f543350ec536c063e148fdaaf269ed24228e17ee9af045bd152",
+      "preservedFactIds": [
+        "SYN-014-F1",
+        "SYN-014-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-015",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "70a6bdb0ed3569456e86de1c8bc050c33fa76c22a17d9bcd069ac81b45ebe30d",
+      "preservedFactIds": [
+        "SYN-015-F1",
+        "SYN-015-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-016",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "75ff912748514026c0eba5cf29aa8a4cfd0f03981f9b2295651be1a10eba9cfb",
+      "preservedFactIds": [
+        "SYN-016-F1",
+        "SYN-016-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-017",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "386180e0f8a7d2559b1fbc0699cfb811c008c10df555a0a716d6a79491f64365",
+      "preservedFactIds": [
+        "SYN-017-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-018",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "9f73b7f1e96895d1ccc422610148b64ac2493cfec1d8424a0f057946a382a9f7",
+      "preservedFactIds": [
+        "SYN-018-F1",
+        "SYN-018-F2",
+        "SYN-018-F3",
+        "SYN-018-F4",
+        "SYN-018-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-019",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "0c21e63f91affeb3b0012492156ba8b46c527c4a2ca4311987f7ec8edb9d0492",
+      "preservedFactIds": [
+        "SYN-019-F1",
+        "SYN-019-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-020",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-1",
+      "runNumber": 1,
+      "outputHash": "3ab057b94d6a3ab4f58214fd263d6ffc6b028a0c2e490023db1d3f388b171419",
+      "preservedFactIds": [
+        "SYN-020-F1",
+        "SYN-020-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-001",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "cdbd7961afd5e8e95e5ec98d5d434178f16188ee87e9b32c742c23296ef09613",
+      "preservedFactIds": [
+        "SYN-001-F1",
+        "SYN-001-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-002",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "5704b31f9d066cd1d406acd5961fffe767d9515f6272f84bdcf185c6f5a5e8aa",
+      "preservedFactIds": [
+        "SYN-002-F1",
+        "SYN-002-F2",
+        "SYN-002-F3",
+        "SYN-002-F4",
+        "SYN-002-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-003",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "120f408f837e8e190e5c54ab3142de017361a182d6d679b27552cc9dc147683b",
+      "preservedFactIds": [
+        "SYN-003-F1",
+        "SYN-003-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-004",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "8b8180463f8afd2fd20d7c51a97db5e4fff65047e96041ff70ffbdf6a8750698",
+      "preservedFactIds": [
+        "SYN-004-F1",
+        "SYN-004-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-005",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "b9cc79f2b01a5b44489cf33cd9ce21b9ea8eb991ea4eda567b4a0625a931f101",
+      "preservedFactIds": [
+        "SYN-005-F1",
+        "SYN-005-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-006",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "5f4c299c751010442a981276bc8b020c31a0678709c41e226fdd5dc38478daa8",
+      "preservedFactIds": [
+        "SYN-006-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-007",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "7de32a1403255261a556340625f04d6b82a88b089dff260c04ebce53d2bd3fd7",
+      "preservedFactIds": [
+        "SYN-007-F1",
+        "SYN-007-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-008",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "71a00b783c95063cc0606c3cdfe1142e2d03cf34de2008481cf940a47c4826cb",
+      "preservedFactIds": [
+        "SYN-008-F1",
+        "SYN-008-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-009",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "a11563bdbccc0c18e723eb8ea96f90da2a37b23a4f322bae6430d2d9c03b3411",
+      "preservedFactIds": [
+        "SYN-009-F1",
+        "SYN-009-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-010",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "86a16ac8f202fab1f73df88ff663b4f4c4c1ba44b1283c9ea1ef44ef5c9d3850",
+      "preservedFactIds": [
+        "SYN-010-F1",
+        "SYN-010-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-011",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "17474728ad766ec1f642043eac18301306de79fa913396cd85d41f2fa55f82c2",
+      "preservedFactIds": [
+        "SYN-011-F1",
+        "SYN-011-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-012",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "03e41c0d623eeede4a4cf468fee0cb369b11c5ce993b8fa4fd82e931c30429c6",
+      "preservedFactIds": [
+        "SYN-012-F1",
+        "SYN-012-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-013",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "0a7842612e6fb381002d1a9a251a2bd4676021b1fa6f41675504e4961343bcb5",
+      "preservedFactIds": [
+        "SYN-013-F1",
+        "SYN-013-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-014",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "31f89527c8525975ae6ae2798baba9408bac8aa7248630d172817e43c94711a1",
+      "preservedFactIds": [
+        "SYN-014-F1",
+        "SYN-014-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-015",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "6994dcc449a669ad4ac42edc5d6d2b6d067ff0cd8d13e3c621b13daf76cc2f8b",
+      "preservedFactIds": [
+        "SYN-015-F1",
+        "SYN-015-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-016",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "a08d6c8336f80b55504b1866c4c0210709c566cc7b6ea0ee493d1d107bc699d9",
+      "preservedFactIds": [
+        "SYN-016-F1",
+        "SYN-016-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-017",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "967c4509903c39de3694e3e4540f567bec915518e4a60b2a02cd42aa4d540ed4",
+      "preservedFactIds": [
+        "SYN-017-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-018",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "163645febab1154eb659d7cfbaa013843dddadddde77fa85c962f9b675715505",
+      "preservedFactIds": [
+        "SYN-018-F1",
+        "SYN-018-F2",
+        "SYN-018-F3",
+        "SYN-018-F4",
+        "SYN-018-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-019",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "cf7de5e35ece92e63530f61ba47eaedc72c16023b047f245607359663eb49e63",
+      "preservedFactIds": [
+        "SYN-019-F1",
+        "SYN-019-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-020",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-2",
+      "runNumber": 2,
+      "outputHash": "ca82e4f9bc010aecc654a47888af9ba45baefba6172b8da759153313f1d47b1b",
+      "preservedFactIds": [
+        "SYN-020-F1",
+        "SYN-020-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-001",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "a00d699aa99c70ec3cdcdefba712740c834c89c83ad0fa87268a91ae5d2d84b0",
+      "preservedFactIds": [
+        "SYN-001-F1",
+        "SYN-001-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-002",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "478d092c8ae75d5e581ac3a75cf0e9d8f93d1547349767c54774da338fefaaa1",
+      "preservedFactIds": [
+        "SYN-002-F1",
+        "SYN-002-F2",
+        "SYN-002-F3",
+        "SYN-002-F4",
+        "SYN-002-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-003",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "bc2eb33a4610c667a57ba36ac079bb5502ef1d3c1a701e2888757e383c30bdf9",
+      "preservedFactIds": [
+        "SYN-003-F1",
+        "SYN-003-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-004",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "b0e8b74b58acb7f678f2dd5fba88700dc2c73c1e8733b8ef62cf4e05874e30f6",
+      "preservedFactIds": [
+        "SYN-004-F1",
+        "SYN-004-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-005",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "99d01913a1cef964ebeea55e407fe343ad8efcce58c1eb1a88a9dbb934cb3426",
+      "preservedFactIds": [
+        "SYN-005-F1",
+        "SYN-005-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-006",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "529552bda27051d0350e4d30c419de93ae0f9ee492d6d4d639d2d26b25eaed77",
+      "preservedFactIds": [
+        "SYN-006-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-007",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "a2697e3d75e5df9ca14ba6cc722d5adb8dd30ef95881c64f744f9d92c7bab65b",
+      "preservedFactIds": [
+        "SYN-007-F1",
+        "SYN-007-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-008",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "81ad8ce875849915bdf95df16faef4b94797a06f0d259eb87e7ca4ba199c0f9b",
+      "preservedFactIds": [
+        "SYN-008-F1",
+        "SYN-008-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-009",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "3adcf3bc3fc3d88cb67121fad08e2b9aaaddbafe99f9c4b1ce1fefebc51f23c8",
+      "preservedFactIds": [
+        "SYN-009-F1",
+        "SYN-009-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-010",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "2d602c125d42894b9f457bc1640ecbb6a7034a51a988dfa7f4fa97822cc489d5",
+      "preservedFactIds": [
+        "SYN-010-F1",
+        "SYN-010-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-011",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "53da865a1f16a628dd1fefadf318cafcd9ca93dbe5f2f4ddb19c6780ff06706b",
+      "preservedFactIds": [
+        "SYN-011-F1",
+        "SYN-011-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-012",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "f0b85e327b5ac37101e0e9d02d2efea85c7b1ca0b7ee9430341c1f97ee2a3440",
+      "preservedFactIds": [
+        "SYN-012-F1",
+        "SYN-012-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-013",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "c11431b935233db233e6288bce02b801f2b8343a1d7781006719274b7923aa4b",
+      "preservedFactIds": [
+        "SYN-013-F1",
+        "SYN-013-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-014",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "1e25cfd4482a6d04598303dfffcb966ddf8641fe584a2dc9d4221597593a6850",
+      "preservedFactIds": [
+        "SYN-014-F1",
+        "SYN-014-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-015",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "c987afdb61d747b19281aef9c409dbf6dab268e16933e96ca6a841d7a1ba448d",
+      "preservedFactIds": [
+        "SYN-015-F1",
+        "SYN-015-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-016",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "0cdea3e8ef7546c09b5e0f51162f711eafb25b0e153748ae2ee26e575f2186e9",
+      "preservedFactIds": [
+        "SYN-016-F1",
+        "SYN-016-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-017",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "47aca4eca772a6f6bcca274d0f52fb763100b9be92cdb14f8a8f0d39034af040",
+      "preservedFactIds": [
+        "SYN-017-F1"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": false,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-018",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "5fa8db5eb69c2b08d1b455e47469a9cc24891361ddb960d504569c440b1c7464",
+      "preservedFactIds": [
+        "SYN-018-F1",
+        "SYN-018-F2",
+        "SYN-018-F3",
+        "SYN-018-F4",
+        "SYN-018-F5"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-019",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "9a8267524bf07789691a8ed40df6be6a0dd2dec92633ade3df51426891b542b7",
+      "preservedFactIds": [
+        "SYN-019-F1",
+        "SYN-019-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    },
+    {
+      "caseId": "SYN-020",
+      "runId": "4a41e901-dfcc-4822-b85e-1e1aee787bc2-run-3",
+      "runNumber": 3,
+      "outputHash": "77243d7f0b52717e160fd79d4d456855887288b2e8248d1764fc7652c63303ed",
+      "preservedFactIds": [
+        "SYN-020-F1",
+        "SYN-020-F2"
+      ],
+      "omittedFactIds": [],
+      "factRecall": 1,
+      "criticalFactRecall": 1,
+      "targetedInstructionRelayObserved": null,
+      "pmVerdict": null,
+      "pmNotes": null
+    }
+  ]
+}

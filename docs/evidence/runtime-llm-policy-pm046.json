@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-19T11:28:04.357Z",
+  "decisionId": "D023",
+  "pmLogId": "PM-046",
+  "runtimePolicy": "rules-only",
+  "evaluationPolicy": "explicit-synthetic-cli-only",
+  "buildRoots": [
+    ".output/public",
+    ".output/server/chunks"
+  ],
+  "checkedBuildFiles": 134,
+  "openAIKeyReferenceAbsent": true,
+  "openAIEndpointAbsent": true,
+  "evaluationPromptAbsent": true,
+  "privateKeyAbsent": true,
+  "evaluationCampaignCalls": 189,
+  "newPaidCallsThisTask": 0
+}

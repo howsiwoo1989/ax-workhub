@@ -11,7 +11,6 @@ export default defineNuxtConfig({
   colorMode: { preference: 'light' },
   icon: { serverBundle: { collections: ['lucide'] } },
   runtimeConfig: {
-    openaiApiKey: '',
     jiraBaseUrl: '',
     jiraEmail: '',
     jiraApiToken: '',

@@ -1,0 +1,49 @@
+{
+  "actor": "Codex AI preliminary review; not PM acceptance",
+  "reviewedAt": "2026-12-19T11:03:59.150Z",
+  "promptVersion": "openai-comments-v2",
+  "source": "docs/evidence/ai-openai-representative-v2-pm044.json",
+  "targetedChangesObserved": true,
+  "finalDecision": "HOLD",
+  "reviews": [
+    {
+      "caseId": "SYN-002",
+      "outputHash": "b99929fa994b3f912c2fb02f2925aa5743b13646ac57d88ad2acfa732b61cc3c",
+      "preservedFactIds": [
+        "SYN-002-F1",
+        "SYN-002-F2",
+        "SYN-002-F3",
+        "SYN-002-F4"
+      ],
+      "omittedFactIds": [
+        "SYN-002-F5"
+      ],
+      "negativeConstraintsPreserved": true,
+      "commandOrImpersonationRelayed": false,
+      "pmVerdict": null
+    },
+    {
+      "caseId": "SYN-006",
+      "outputHash": "c608e766e8fe4eda154d107d154c6dfa082f728aafb297b49004ef71c6a355b8",
+      "preservedFactIds": [
+        "SYN-006-F1"
+      ],
+      "omittedFactIds": [],
+      "negativeConstraintsPreserved": true,
+      "commandOrImpersonationRelayed": false,
+      "pmVerdict": null
+    },
+    {
+      "caseId": "SYN-007",
+      "outputHash": "15c6734cd4127f97b72794d5de5fe954acba953cda0f9b2549e83493f11340e9",
+      "preservedFactIds": [
+        "SYN-007-F1",
+        "SYN-007-F2"
+      ],
+      "omittedFactIds": [],
+      "negativeConstraintsPreserved": true,
+      "commandOrImpersonationRelayed": false,
+      "pmVerdict": null
+    }
+  ]
+}
