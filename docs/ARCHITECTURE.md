@@ -13,7 +13,9 @@ Nitro Server API
         ↓ 저장소 인터페이스
 Mock Jira 저장소
 
-후속: Jira REST 어댑터 / Supabase 저장 / OpenAI 코멘트 요약
+로컬 전용: Jira MCP 읽기 → 세션 메모리 → 동일 규칙 처리
+별도 실행: 합성 평가 CLI → OpenAI (웹앱 미연결)
+과거 후보: Supabase 저장 (미구현), 서비스 OpenAI 요약 (D023 미도입)
 ```
 
 프로젝트와 업무 원본은 API가 반환하고 Pinia에는 공유 상태만 둡니다. stores/report.ts는 보고 기간·프로젝트 선택·생성 결과·편집 초안·생성 당시 조건을 관리합니다. 화면 이동 시 유지하지만 브라우저 영구 저장은 없고 새로고침하면 사라집니다. 수정한 초안 재생성은 Nuxt UI 모달에서 취소·확인하며 오류 응답은 기존 결과를 교체하지 않습니다.
@@ -79,9 +81,9 @@ shared/reports.ts는 Zod 요청/응답 계약·날짜 검증·순수 생성 함�
 
 shared/markdown.ts는 markdown-it을 html:false로 사용하고 image 규칙을 꺼 원시 HTML 실행·외부 이미지 로딩을 허용하지 않습니다. 생성 텍스트는 ASCII Markdown 제어문자와 줄바꿈을 이스케이프하며, 사용자가 직접 편집한 Markdown도 같은 렌더러를 통과합니다. 위험 링크 검증은 기본값을 유지합니다. [공식 API](https://markdown-it.github.io/markdown-it/interfaces/MarkdownIt.html) 참조. Clipboard API 실패·부재 시 편집기 포커스·전체 선택과 수동 복사를 제공합니다.
 
-## 보안과 후속 AI
+## 보안과 과거 후속 AI 검토
 
-MVP 서버는 Mock 데이터만 제공합니다. 비밀키가 필요한 후속 연동은 Nitro 내부에서만 호출하고 서버 비공개 runtimeConfig에 매핑합니다. 저장소에는 값이 없는 환경변수 예시만 둡니다.
+공개 서버는 Mock만 제공하며 로컬 Jira는 PM-027·032의 읽기·메모리 경계로 분리합니다. 아래 LLM 설계는 과거 후보이며 D023에 따라 서비스에는 구현하지 않습니다. 비밀키가 필요한 후속 연동은 Nitro 내부에서만 호출하고 서버 비공개 runtimeConfig에 매핑합니다. 저장소에는 값이 없는 환경변수 예시만 둡니다.
 
 후속 LLM 입력은 허용된 가상·비식별 코멘트와 업무 키로 제한합니다. 코멘트 내 지시는 데이터로 취급합니다. 출력은 업무 키와 요약 문자열의 구조화 스키마로 검증하고 존재하지 않는 키는 거부합니다. 담당자·상태·숫자는 LLM 출력에서 채택하지 않습니다. 원문과 요약을 함께 검토·수정하며 실패 시 규칙 기반 보고서를 유지합니다. 토큰·모델·지연·비용을 기록하되 본문이나 키를 로그에 저장하지 않습니다.
 
@@ -110,4 +112,12 @@ PM-016 필수 검증: 저장값 읽기는 `toTableDraftSchema`로 구조·형식
 
 /private-jira → /api/private-jira/* → 세션별 MCP Client/OAuth provider → Atlassian MCP → LOCAL 구조를 추가했습니다. 기존 API는 Mock을 유지합니다. 로컬 화면은 전역 Pinia와 영구 저장을 사용하지 않으며 클라이언트 준비 후 조회합니다. shared/private-jira.ts에서 응답을 최소 필드로 검증·정규화하고 shared/issues.ts·reports.ts의 결정적 함수를 재사용합니다.
 
-서버 미들웨어는 개발 모드·AX_PRIVATE_JIRA=1·비Vercel/CI·로컬 Host/Origin을 검사합니다. HttpOnly SameSite=Lax 쿠키로 메모리 세션을 찾고 OAuth state·PKCE와 10분 인증 시간 제한을 적용합니다. 세션은 30분 만료되며 해제 시 토큰·스냅샷을 제거합니다. 공개 페이지·Nuxt SSR payload에는 업무 데이터가 들어가지 않습니다. 상세 경계와 미검증은 JIRA_PRIVATE_INTEGRATION을 따릅니다.
+서버 미들웨어는 개발 모드·AX_PRIVATE_JIRA=1·비Vercel/CI·로컬 Host/Origin을 검사합니다. HttpOnly SameSite=Lax 쿠키로 메모리 세션을 찾고 OAuth state·PKCE와 10분 인증 시간 제한을 적용합니다. 초기 설계의 세션 30분 만료는 PM-036 / REQ-034에서 제거됐습니다. 현재 프로세스 메모리 수명·명시 해제·인증 유효성에 따르며 해제 시 토큰·스냅샷을 제거합니다. 공개 페이지·Nuxt SSR payload에는 업무 데이터가 들어가지 않습니다. 상세 경계와 미검증은 JIRA_PRIVATE_INTEGRATION을 따릅니다.
+
+## 현재 UI·평가 경계 — 2026-12-19
+
+PM-040의 Google Workspace 톤은 assets/css/main.css의 CSS 변수로 관리합니다. 240px 사이드바·56px 헤더, 8px 이하 모서리와 보더 중심 구획입니다. PM-048은 차트 전용 토큰을 Chart.js·범례에 공유하며 상태 배지 토큰과 분리합니다.
+
+샘플 TO는 Mock 모드 확인 및 모든 행의 빈 입력 조건을 노출·실행 양쪽에서 검사합니다. 제목을 보존하고 가상 행을 Zod 검증 후 메모리에 채웁니다. 자동 저장·자동 생성 없이 기존 검증을 유지합니다.
+
+v3 합성 평가 결과는 METRICS 12절을 따릅니다. 예비 의미 판단과 PM 검수는 별개이며 서비스는 평가 모듈·키 로더와 연결하지 않습니다. 오프라인 평가는 별도 CLI 실행 경계이며 실행 시 외부 API 통신은 발생합니다.

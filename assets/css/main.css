@@ -35,6 +35,10 @@
 @theme { --font-sans: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; }
 /* ?? ??? Canvas ???? ???? Google Workspace ?? */
 :root {
+  --chart-todo: #A8B8CC;
+  --chart-in_progress: #1A73E8;
+  --chart-done: #4275A8;
+  --chart-unknown: #D0D9E3;
   color-scheme: light;
   --workspace-page: #F8F9FA;
   --workspace-surface: #FFFFFF;
@@ -100,3 +104,10 @@ main { flex: 1; }.page-content { max-width: 1280px; margin: 0 auto; padding: 28p
 .report-preview table { min-width: 480px; margin: 1rem 0; }
 .copy-fallback { min-height: 14rem; }
 @media (max-width: 700px) { .to-row { grid-template-columns: 1fr; border-bottom: 1px solid var(--workspace-border); padding-bottom: .75rem; } }
+
+.chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend li::before { content: ""; width: 10px; height: 10px; background: var(--chart-color); }
+.chart-legend li[data-status="todo"] { --chart-color: var(--chart-todo); }
+.chart-legend li[data-status="in_progress"] { --chart-color: var(--chart-in_progress); }
+.chart-legend li[data-status="done"] { --chart-color: var(--chart-done); }
+.chart-legend li[data-status="unknown"] { --chart-color: var(--chart-unknown); }

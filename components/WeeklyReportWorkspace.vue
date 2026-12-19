@@ -20,6 +20,15 @@ const preview = computed(() => documentValid.value ? renderWeeklyDocument(store.
 const templateMessage = ref('')
 const templateValid = computed(() => toTableSchema.safeParse(store.template).success)
 const templateErrors = computed(() => toTableValidationMessages(store.template))
+const canFillSample = computed(() => canPersistTemplate.value && !isPrivate.value &&
+  store.template.rows.every(row => Object.values(row).every(value => !value.trim())))
+function fillSampleTemplate() {
+  if (busy.value || !canFillSample.value) return
+  store.template = toTableSchema.parse({ version: 1, title: store.template.title.trim() || '웹개발 TO', rows: [
+    { group: '웹서비스', role: '프론트엔드 개발', duties: '샘플 화면 구현 및 사용성 개선', to: '1' }
+  ] })
+  templateMessage.value = '가상 샘플 TO를 채웠습니다. 보고서 생성을 누르세요. 자동 저장되지 않습니다.'
+}
 const previewElement = ref<HTMLElement>()
 const fallbackText = ref('')
 const fallbackEditor = ref<HTMLTextAreaElement>()
@@ -120,7 +129,9 @@ async function copyMarkdown() {
   <div class="page-content report-page">
     <div class="page-heading"><div><p class="eyebrow">Weekly Report</p><h1>주간 보고서</h1><p class="page-description">기간별 업무를 검토·수정하고 서식 또는 일반 텍스트로 복사하세요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · {{ isPrivate ? '로컬 Jira' : 'Mock' }}</UBadge></div>
     <p class="report-policy">Jira 기한으로 전주·금주를 구분합니다. 시작일·종료일을 모두 포함하며 기한 미지정은 보고서에서 숨깁니다. 기한은 예정 일정이며 실제 수행·완료일을 뜻하지 않습니다. 완료담당은 현재 이슈 담당자이며 실제 완료 행위자와 다를 수 있습니다.</p>
-    <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>{{ canPersistTemplate ? '저장 버튼을 누른 TO 기본 양식만 이 브라우저에 저장합니다. Jira 연결·해제·재조회와 관계없이 유지됩니다. 인증정보는 입력하지 마세요.' : '모드를 확인하지 못해 저장이 제한됩니다. 입력값은 유지합니다.' }} 보고서에서는 월 기준 공통 표 한 개로 사용합니다.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">{{ canPersistTemplate ? '기본 양식 저장' : '기본 양식 적용' }}</UButton><p role="status">{{ templateMessage }}</p></details>
+    <div v-if="canFillSample" class="report-actions"><UButton type="button" :disabled="busy" @click="fillSampleTemplate">샘플 TO 채우기</UButton></div>
+    <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>{{ canPersistTemplate ? '저장 버튼을 누른 TO 기본 양식만 이 브라우저에 저장합니다. Jira 연결·해제·재조회와 관계없이 유지됩니다. 인증정보는 입력하지 마세요.' : '모드를 확인하지 못해 저장이 제한됩니다. 입력값은 유지합니다.' }} 보고서에서는 월 기준 공통 표 한 개로 사용합니다.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">{{ canPersistTemplate ? '기본 양식 저장' : '기본 양식 적용' }}</UButton></details>
+    <p role="status" aria-live="polite">{{ templateMessage }}</p>
     <form class="data-panel report-form" :aria-busy="busy" @submit.prevent="requestGeneration">
       <div class="report-periods"><fieldset v-for="period in periods" :key="period.key" :disabled="busy"><legend>{{ period.label }}</legend><div class="report-date-row"><label :for="`${period.key}-start`">시작일<input :id="`${period.key}-start`" v-model="store.request[period.key].startDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label><label :for="`${period.key}-end`">종료일<input :id="`${period.key}-end`" v-model="store.request[period.key].endDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label></div></fieldset></div>
       <fieldset class="report-projects" :disabled="busy || projects.status.value === 'pending'"><legend>프로젝트 <small>선택하지 않으면 전체</small></legend><label v-for="project in projects.data.value?.projects ?? []" :key="project.key"><input v-model="store.request.projectKeys" type="checkbox" :value="project.key">{{ project.name }}</label></fieldset>
