@@ -127,3 +127,13 @@ npm run test:deployment
 - 공개 URL: https://ax-workhub-tau.vercel.app. 375px·1440px에서 배경 #F8F9FA·Primary #1A73E8·사이드바 240px·상단바 56px·카드 모서리 8px·가로 넘침 없음을 실제 계산된 스타일로 확인했습니다. 업무 22건과 차트 로딩 완료, 로컬 Jira 전용 6개 경로의 404도 확인했습니다. [공개 UI 근거](evidence/public-pm040-results.json).
 - 공개 기능 회귀: 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장·새로고침·원본 불변이 Chromium 375px·1440px에서 통과했습니다. 과거 결과를 보존하고 [이번 배포 결과](evidence/deployment-pm040-results.json)를 별도로 기록합니다.
 - Codex 자동 검증이며 사용자 실기기 검사·실제 회사 데이터 검증을 대신하지 않습니다. 공개 데이터는 합성 Mock입니다. 이번 근거 문서 후속 push도 배포 완료와 공개 동작을 확인하며 최종 커밋은 완료 보고에서 제공합니다.
+
+## PM-041 — 합성 코멘트 AI 평가 준비 배포 (2026-12-19)
+
+- 승인: 사용자 “먼저 커밋 및 배포 해준 이후에 실제 LLM 판단 진행할게”. 평가 준비 코드·합성 기준선·합격선 및 관련 문서 14개 파일을 포함했습니다. 실제 모델 호출·API Key 등록·유료 지출·제품 AI 요약 도입은 수행하지 않았습니다. 사용자 UAT-030의 체크는 보존하고 직접 검수를 대신 입력하지 않았습니다.
+- 커밋: 627ccf1cd709618f718cd396c3e0279d25fd4651. 원격 fetch 시 차이 0/0을 확인하고 main push했습니다. 같은 SHA의 Vercel 체크가 pending에서 success(Deployment has completed)로 전환됐습니다. [Vercel 체크](https://vercel.com/howsiwoo/ax-workhub/4kN6qFZX4ueURt59bYdUKgYniE72), [배포 근거](evidence/git-deployment-pm041-results.json).
+- 사전 검증: 타입 검사·테스트 70개·Vercel preset 프로덕션 빌드 통과. 합성 20건의 기준선 재생성도 BASELINE_ONLY·리뷰 0건으로 정상 완료했습니다. 기존 Zod PURE 주석 경고는 유지됩니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. 기존 Google Workspace UI의 색상·240px 사이드바·56px 상단바·8px 카드·가로 넘침 없음과 Mock 22건·차트 로딩 완료를 375px·1440px에서 확인했습니다. 로컬 Jira 전용 6개 경로는 모두 404입니다. [공개 확인](evidence/public-pm041-results.json).
+- 기능 회귀: 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장·새로고침·원본 불변이 Chromium 375px·1440px에서 통과했습니다. 과거 실행 결과를 보존하고 [이번 배포 결과](evidence/deployment-pm041-results.json)를 별도로 기록했습니다.
+- 범위: 평가 실행 도구는 저장소에서 사용하는 오프라인 CLI이며 새 공개 AI 요약 화면·엔드포인트는 추가하지 않았습니다. 실제 LLM 품질·비용·시간 절감·Go/No-Go 판단은 후속 단계입니다. Codex 배포 회귀를 사용자 실기기 검사·실제 AI 평가로 확대하지 않습니다.
+- 이 근거 기록의 후속 push도 배포 완료와 공개 동작을 확인하며 마지막 커밋 SHA와 배포 체크는 완료 보고에 제공합니다.
