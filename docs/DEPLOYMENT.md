@@ -137,3 +137,14 @@ npm run test:deployment
 - 기능 회귀: 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장·새로고침·원본 불변이 Chromium 375px·1440px에서 통과했습니다. 과거 실행 결과를 보존하고 [이번 배포 결과](evidence/deployment-pm041-results.json)를 별도로 기록했습니다.
 - 범위: 평가 실행 도구는 저장소에서 사용하는 오프라인 CLI이며 새 공개 AI 요약 화면·엔드포인트는 추가하지 않았습니다. 실제 LLM 품질·비용·시간 절감·Go/No-Go 판단은 후속 단계입니다. Codex 배포 회귀를 사용자 실기기 검사·실제 AI 평가로 확대하지 않습니다.
 - 이 근거 기록의 후속 push도 배포 완료와 공개 동작을 확인하며 마지막 커밋 SHA와 배포 체크는 완료 보고에 제공합니다.
+
+## PM-047 — 평가 CLI·실험 근거·서비스 LLM 미연결 결정 배포
+
+- 승인: 사용자 “커밋 푸시까지 진행 해줘”. PM-042~046에서 구현·보고한 오프라인 평가 CLI·프롬프트 v1~v3·합성 실행/검수 근거·D023의 서비스 규칙 기반 유지 결정과 관련 문서 32개 파일을 포함했습니다. 품질 Hold·사용자 미입력 항목은 유지하고 외부 LLM의 제품 연결이나 새 유료 호출은 추가하지 않았습니다.
+- 비밀값/범위: 커밋 전 작업 파일·Git 인덱스의 실제 키/일반 키 패턴 검사를 통과했습니다. .env.local·API 키·.cache 예산 원장·캐시·개인 INTERVIEW 문서는 제외했습니다. 환경 예제는 빈 값이고 Nuxt의 미사용 OpenAI 키 설정은 제거됐습니다.
+- 동기화·커밋: fetch 시 HEAD/origin/main 차이 0/0. 기능 커밋 abaee64cec287dbb3f1933bed34340e230f389ae를 main으로 push했습니다. 동일 SHA의 Vercel 체크가 pending에서 success(Deployment has completed)로 전환됐습니다. [Vercel 배포 체크](https://vercel.com/howsiwoo/ax-workhub/G9aerfyJS7Vqp2rhHVcDw5LJiGsG), [체크 근거](evidence/git-deployment-pm047-results.json).
+- 사전 검증: npm run check·npm test 86개·Vercel preset 프로덕션 빌드 통과. 기존 Zod PURE 주석 경고는 유지됩니다. 실제 평가 원장은 기존 189회이고 새 유료 평가를 하지 않았습니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. Chromium 375px·1440px에서 주요 화면/API·보고서 생성·서식 복사·기본 양식 저장·새로고침·원본 불변 검사를 통과했습니다. 기존 근거는 보존하고 [이번 배포 결과](evidence/deployment-pm047-results.json)를 별도로 기록합니다.
+- 어시스턴트: 공개 375px·1440px에서 규칙 기반 Mock 표시·초안 생성·수정·화면 내 확정 해제·복사 실패·빈 결과·복구·API 오류 시 초안 보존이 통과했습니다. 실제 생성 중 브라우저의 외부 LLM 제공자 요청은 0회였으며 [규칙 기반 확인](evidence/assistant-policy-pm047-results.json)을 기록했습니다. 서버 경계는 기존 소스 회귀/빌드 검사와 함께 판단하며 브라우저 관찰만으로 서버 전체 통신을 판정하지 않습니다.
+- 공개 경계: Mock 22건·기존 Google Workspace 스타일·가로 넘침 없음·차트 로딩 완료·로컬 Jira 전용 6개 경로의 404를 확인했습니다. [공개 확인](evidence/public-pm047-results.json).
+- 제한: Codex 자동 배포 검증이며 사용자 실기기 인수·실제 사내 데이터 처리·LLM 품질 Go·운영 ROI를 뜻하지 않습니다. 마지막 근거 문서 push도 배포 완료와 공개 동작을 확인하고 최종 SHA는 완료 보고에 제공합니다.

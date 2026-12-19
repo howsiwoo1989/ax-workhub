@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-19T11:33:27.864Z",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "policy": "rules-only",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed",
+      "ruleDraftGenerated": true,
+      "providerRequests": 0
+    },
+    {
+      "width": 1440,
+      "status": "passed",
+      "ruleDraftGenerated": true,
+      "providerRequests": 0
+    }
+  ],
+  "limits": [
+    "공개 Mock·Chromium 확인",
+    "브라우저 네트워크 관찰이며 서버 경계는 소스/빌드 검사와 함께 판단"
+  ],
+  "status": "passed"
+}
