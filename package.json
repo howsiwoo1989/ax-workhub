@@ -12,6 +12,7 @@
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
     "check": "npm run typecheck",
+    "eval:ai": "tsx scripts/evaluate-ai.ts",
     "postinstall": "nuxt prepare",
     "test:layout": "node scripts/check-layout.mjs",
     "test": "tsx --test tests/*.test.ts",
