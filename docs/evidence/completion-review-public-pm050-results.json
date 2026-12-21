@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-21T04:12:47.053Z",
+  "completedAt": "2026-12-21T04:12:59.135Z",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "합성 이력·Mock API·Chromium",
+    "실제 Jira 완료 이력 조회/권한·사용자 직접 검수·운영 효과 미검증"
+  ]
+}

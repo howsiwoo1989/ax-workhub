@@ -1,0 +1,73 @@
+{
+  "startedAt": "2026-12-21T04:12:46.107Z",
+  "completedAt": "2026-12-21T04:13:01.669Z",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "status": "passed",
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/dashboard"
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/dashboard"
+    },
+    {
+      "path": "/projects",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/projects"
+    },
+    {
+      "path": "/ai-report",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/ai-report"
+    },
+    {
+      "path": "/resource",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/resource"
+    },
+    {
+      "path": "/ai-assistant",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/ai-assistant"
+    },
+    {
+      "path": "/settings",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/settings"
+    },
+    {
+      "path": "/api/projects",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/api/projects"
+    },
+    {
+      "path": "/api/issues",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/api/issues"
+    },
+    {
+      "path": "/api/dashboard",
+      "status": 200,
+      "finalURL": "https://ax-workhub-tau.vercel.app/api/dashboard"
+    }
+  ],
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "authenticatedBrowser": false,
+  "limits": [
+    "고정 Mock·Chromium 검증",
+    "실제 Jira·다우오피스·운영 부하·ROI 검증 아님"
+  ]
+}

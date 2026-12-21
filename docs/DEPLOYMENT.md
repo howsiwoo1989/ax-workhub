@@ -170,3 +170,15 @@ npm run test:deployment
 - 공개 Chromium 375/1440px: 주요 화면/API·Mock 22건·보고서 생성·TO 명시 저장/복원·서식 복사·원본 불변 통과. [배포 회귀](evidence/deployment-pm049-results.json).
 - 공개 개선 검증: 제외 사유/이슈 키 검색·원본 상태·세 가지 복사·실패/빈 상태·키보드, 어시스턴트 주간/전체 기간과 담당자/카테고리 분류·수정·복사 실패·조회 실패 시 초안 보존 통과. [보고서 검토](evidence/report-review-public-pm049-results.json), [어시스턴트](evidence/assistant-pm049-results.json).
 - 제한: Codex 자동 검증이며 실제 Jira 수정 반영·실계정 장기 인증·타 도구 비교 성과·운영 ROI·사용자 직접 인수는 미실행입니다. 이전 Windows node-server 직접 실행 문제는 재검증하지 않았고 이번 공개 Vercel 환경의 동작으로 대체해 해결했다고 주장하지 않습니다. 후속 근거 문서 push도 같은 커밋의 Vercel 성공 체크·공개 URL을 확인하며 마지막 SHA는 완료 보고에 제공합니다.
+
+
+## PM-050 — 인수 승인된 합성 완료 후보 검토·선택 반영 배포 (2026-12-21)
+
+- 승인: 사용자 ‘확인 완료하여 커밋 배포해줘’, PM-050의 사용자 체크·검수완료·인수 승인. UAT 원문/메모·직접 검수 대기 표기는 보존하고 채팅 근거를 후속 연결했습니다. 다른 UAT 항목의 사용자 변경은 이번 범위에 포함하지 않고 작업 폴더에 보존했습니다.
+- 동기화·커밋: fetch 후 HEAD/origin/main 0/0, 승인 범위 24개 파일만 커밋했습니다. 개인 INTERVIEW·인증정보/.env·캐시·기존 stash는 제외했습니다. 인덱스의 인증정보 패턴·JSON·git diff --cached --check 통과입니다.
+- 기능 커밋: 33ccd68eae63ef06adaf662ea51c56375c9e88ec. main push 후 같은 SHA의 Vercel GitHub 체크가 pending → success(Deployment has completed)로 전환됐습니다. 기존 Git 자동 배포이며 별도 소스 업로드/배포 생성 API는 사용하지 않았습니다. [배포 체크](https://vercel.com/howsiwoo/ax-workhub/6ESdzNkYCw3h35j2aUTW51iPHRbg), [Git 근거](evidence/git-deployment-pm050-results.json).
+- 릴리스 검증: npm run check·npm test 109/109·Vercel preset 프로덕션 빌드 통과. 기존 Zod PURE 주석 경고는 유지합니다. 세부 계약/경계 시험은 AC-043을 따릅니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. source=mock, WEB-1 합성 완료 후보 및 자동 반영 없음, 로컬 Jira 전용 6개 경로 404 확인. [공개 경계](evidence/public-pm050-results.json).
+- 공개 Chromium 375/1440px: 실제 Mock API의 후보·명시 선택·기존 편집/기한 근거 보존·중복 방지·3종 복사·화면 이동·재생성·조건 변경·합성 미조회/실패/부분/빈 상태·저장 없음·원본 불변 통과. [완료 후보 공개 검증](evidence/completion-review-public-pm050-results.json).
+- 기존 주요 화면/API·Mock 22건·보고서 생성·서식 복사·TO 명시 저장/복원도 두 화면 크기에서 통과했습니다. [배포 회귀](evidence/deployment-pm050-results.json).
+- 실제 Jira 완료 이력 조회·운영 완전성/속도·누락 감소/ROI는 미실행이며 이번 사용자 인수는 Mock 흐름에 한정합니다. 실제 Jira에는 이력 미조회 표시를 유지합니다. 후속 근거 문서 push도 동일 SHA의 Vercel 성공 체크·공개 기능을 확인하고 마지막 커밋은 완료 보고에 제공합니다.
