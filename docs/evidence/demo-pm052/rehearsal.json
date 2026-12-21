@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-21T04:42:31.613Z",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "actor": "Codex Chromium automation",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "observations": {
+    "counts": {
+      "total": 22,
+      "todo": 5,
+      "in_progress": 6,
+      "done": 7,
+      "unknown": 4
+    },
+    "projectCounts": [
+      {
+        "key": "HUB",
+        "count": 13
+      },
+      {
+        "key": "WEB",
+        "count": 3
+      },
+      {
+        "key": "LAB",
+        "count": 6
+      }
+    ],
+    "webFilterCount": 3,
+    "report": {
+      "periods": {
+        "previous": {
+          "startDate": "2026-12-14",
+          "endDate": "2026-12-20"
+        },
+        "current": {
+          "startDate": "2026-12-21",
+          "endDate": "2026-12-27"
+        }
+      },
+      "dataAsOf": "2026-12-16T03:00:00.000Z",
+      "previousCount": 21,
+      "currentCount": 0,
+      "periodExcludedCount": 1,
+      "candidateKeys": [
+        "WEB-1"
+      ],
+      "explicitSelectionApplied": true,
+      "originalEvidencePreserved": true,
+      "duplicateSelectionBlocked": true,
+      "markdownCopyIncludedAddition": true
+    },
+    "assistant": {
+      "scope": "all",
+      "project": "HUB",
+      "template": "followup",
+      "groupBy": "assignee",
+      "evidenceCount": 7
+    }
+  },
+  "screenshots": [
+    "01-dashboard.png",
+    "02-completion-review.png",
+    "03-report-preview.png",
+    "04-assistant.png"
+  ],
+  "limits": [
+    "공개 합성 Mock만 사용",
+    "실제 Jira 완료 이력 조회 없음",
+    "사용자 직접 시연·면접·작성 시간/ROI 측정 아님"
+  ]
+}
