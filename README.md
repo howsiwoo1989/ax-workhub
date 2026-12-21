@@ -208,3 +208,8 @@ localhost 별칭 대신 127.0.0.1을 사용하고 외부 인터페이스로 노�
 실제 Jira 이력은 아직 연결하지 않았으며 ‘완료 이력 미조회’로 안내합니다. 미조회/실패는 완료 실적 0건이 아닙니다. 실제 이력 읽기는 별도 승인과 지원 도구 확인 후 진행합니다.
 
 검증: npm run check, npm test, npm run build. Mock 개발 서버 3221에서 npm run test:completion-review로 후보 선택·3종 복사·중복 방지·재생성·미조회/실패/부분/빈 상태를 재현합니다. PowerShell: $env:PORT='3221'; npm run dev:mock. 다른 주소는 LAYOUT_BASE_URL로 지정하며 자동 원본은 docs/evidence/completion-review-results.json입니다.
+
+
+## 현재 완료 이력 데모 범위 — PM-051
+
+합성 Mock 완료 후보 검토·사용자 선택 반영은 구현·사용자 인수·공개 배포를 완료했습니다. 실제 사내 Jira 완료 이력의 추가 조회/코드 연동은 사용자 결정으로 보류하고 [1차 설계안](docs/JIRA_PRIVATE_INTEGRATION.md)만 보관합니다. 기존 기본 로컬 Jira 읽기와 구분하며 실제 완료 이력 운영 성과를 주장하지 않습니다. 구현/검증은 [ACCEPTANCE](docs/ACCEPTANCE.md), 현재 설명과 수정 가능한 답변은 [INTERVIEW](docs/INTERVIEW.md)를 따릅니다.
