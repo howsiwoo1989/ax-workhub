@@ -1,21 +1,23 @@
 import { z } from 'zod'
 import { normalizeIssues } from './issues'
 
-export const JIRA_SITE = 'https://example.atlassian.net'
+// 공개 테스트용 식별자입니다. 실제 로컬 사이트·프로젝트는 서버 환경변수로만 읽습니다.
 export const JIRA_PROJECT = 'LOCAL'
 export const jiraFields = ['summary', 'project', 'status', 'assignee', 'updated', 'labels', 'duedate', 'duedate']
-export const jiraJql = 'project = LOCAL ORDER BY updated DESC, key ASC'
 // MCP는 초를 생략한 분 단위 문자열도 반환합니다. 두 정밀도를 명시적으로
 // 검증하며 시간대 없는 값·잘못된 달력 날짜를 Date.parse로 느슨하게 허용하지 않습니다.
 export const jiraUpdatedSchema = z.string()
   .transform(value => value.replace(/([+-]\d{2})(\d{2})$/, '$1:$2'))
   .pipe(z.union([z.iso.datetime({ offset: true }), z.iso.datetime({ offset: true, precision: -1 })]))
   .transform(value => new Date(value).toISOString())
-const rowSchema = z.object({
-  key: z.string().regex(/^LOCAL-\d+$/),
+export const jiraProjectKeySchema = z.string().regex(/^[A-Z][A-Z0-9_]{0,39}$/)
+function jiraRowSchema(projectKey = JIRA_PROJECT) {
+  const project = jiraProjectKeySchema.parse(projectKey)
+  return z.object({
+  key: z.string().regex(new RegExp(`^${project}-\\d+$`)),
   fields: z.object({
     summary: z.string().trim().min(1),
-    project: z.object({ key: z.literal('LOCAL'), name: z.string().trim().min(1) }),
+    project: z.object({ key: z.literal(project), name: z.string().trim().min(1) }),
     status: z.object({ name: z.string(), statusCategory: z.object({ key: z.string() }).nullish() }).nullish(),
     assignee: z.object({ accountId: z.string(), displayName: z.string().nullish() }).nullish(),
     updated: jiraUpdatedSchema,
@@ -23,11 +25,13 @@ const rowSchema = z.object({
     duedate: z.iso.date().nullish(),
   }),
 })
-export const jiraPageSchema = z.object({
-  issues: z.array(rowSchema).max(100), isLast: z.boolean(), nextPageToken: z.string().min(1).nullish(),
+}
+export function createJiraPageSchema(projectKey = JIRA_PROJECT) { return z.object({
+  issues: z.array(jiraRowSchema(projectKey)).max(100), isLast: z.boolean(), nextPageToken: z.string().min(1).nullish(),
 }).superRefine((page, ctx) => {
   if (!page.isLast && !page.nextPageToken) ctx.addIssue({ code: 'custom', message: '페이지 토큰 누락' })
-})
+}) }
+export const jiraPageSchema = createJiraPageSchema()
 export function mapDisciplineLabels(labels?: string[] | null) {
   const values = new Set((labels ?? []).map(value => value.trim()).filter(Boolean))
   if (!values.size) return { discipline: null, disciplineMapping: 'missing' } as const
@@ -39,8 +43,8 @@ export function mapDisciplineLabels(labels?: string[] | null) {
   if (be) return { discipline: 'BE', disciplineMapping: 'mapped' } as const
   return { discipline: null, disciplineMapping: 'unmapped' } as const
 }
-export function mapJiraIssues(input: unknown) {
-  const rows = z.array(rowSchema).parse(input)
+export function mapJiraIssues(input: unknown, projectKey = JIRA_PROJECT) {
+  const rows = z.array(jiraRowSchema(projectKey)).parse(input)
   return normalizeIssues(rows.map(({ key, fields: f }) => ({
     key, project: f.project, summary: f.summary,
     status: ({ new: 'todo', indeterminate: 'in_progress', done: 'done' } as Record<string, string>)[f.status?.statusCategory?.key ?? ''] ?? 'unknown',

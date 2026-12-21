@@ -1,3 +1,4 @@
+const syntheticSettings = { site: 'https://synthetic-test.atlassian.net', projectKey: 'LOCAL' }
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mapDisciplineLabels, mapJiraIssues, jiraFields, jiraUpdatedSchema, jiraPageSchema, unwrapMcpResult, safeJiraShape, safeJiraValidation } from '../shared/private-jira'
@@ -124,13 +125,13 @@ function fakeSession(pages: unknown[]) {
 test('직접 MCP 응답의 분 단위 날짜가 포장 해제·페이지 검증·도메인 정규화를 통과한다', async () => {
   const minuteIssue = { ...issue(), fields: { ...issue().fields, updated: '2026-12-17T09:00+0900' } }
   const { session } = fakeSession([{ data: { issues: [minuteIssue], isLast: false, nextPageToken: 'next' } }])
-  const result = await loadJira(session, false)
+  const result = await loadJira(session, false, syntheticSettings)
   assert.equal(result.issues[0]?.updatedAt, '2026-12-17T00:00:00.000Z')
   assert.equal(result.complete, false)
 })
 test('전체 조회는 모든 페이지 완료 후 확정하며 읽기 검색만 호출한다', async () => {
   const { session, calls } = fakeSession([{ issues: [issue()], isLast: false, nextPageToken: 'next' }, { issues: [issue('LOCAL-2')], isLast: true }])
-  const result = await loadJira(session, true)
+  const result = await loadJira(session, true, syntheticSettings)
   assert.equal(result.complete, true)
   assert.equal(result.issues.length, 2)
   assert.equal(calls.length, 2)
@@ -143,18 +144,18 @@ test('로컬 세션은 31분이 지나도 조회 가능하고 명시적 해제�
   const { session } = fakeSession([{ issues: [issue()], isLast: true }])
   try {
     Date.now = () => startedAt + 31 * 60_000
-    assert.equal((await loadJira(session, true)).complete, true)
+    assert.equal((await loadJira(session, true, syntheticSettings)).complete, true)
     session.closed = true
-    await assert.rejects(loadJira(session, true))
+    await assert.rejects(loadJira(session, true, syntheticSettings))
     assert.equal(session.snapshot, undefined)
   } finally { Date.now = now }
 })
 test('표본은 불완전 상태로 남고 반복 토큰과 해제 후 응답을 저장하지 않는다', async () => {
   const sample = fakeSession([{ issues: [], isLast: false, nextPageToken: 'next' }])
-  assert.equal((await loadJira(sample.session, false)).complete, false)
+  assert.equal((await loadJira(sample.session, false, syntheticSettings)).complete, false)
   const repeated = fakeSession([{ issues: [], isLast: false, nextPageToken: 'next' }, { issues: [], isLast: false, nextPageToken: 'next' }])
-  await assert.rejects(loadJira(repeated.session, true))
+  await assert.rejects(loadJira(repeated.session, true, syntheticSettings))
   assert.equal(repeated.session.snapshot, undefined)
   repeated.session.closed = true
-  await assert.rejects(loadJira(repeated.session, false))
+  await assert.rejects(loadJira(repeated.session, false, syntheticSettings))
 })

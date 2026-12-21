@@ -5,7 +5,8 @@ import { UnauthorizedError, type OAuthClientProvider } from '@modelcontextprotoc
 import type { OAuthClientInformationMixed, OAuthTokens } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { createError, deleteCookie, getCookie, setCookie, type H3Event } from 'h3'
 import { guardPrivateJira } from './private-jira-guard'
-import { JIRA_SITE, jiraFields, jiraJql, jiraPageSchema, mapJiraIssues, unwrapMcpResult, safeJiraShape, safeJiraValidation } from '../../shared/private-jira'
+import { jiraFields, createJiraPageSchema, mapJiraIssues, unwrapMcpResult, safeJiraShape, safeJiraValidation } from '../../shared/private-jira'
+import { readPrivateJiraSettings, type PrivateJiraSettings } from './private-jira-settings'
 import { PrivateJiraError } from '../../shared/private-jira-errors'
 
 const endpoint = new URL('https://mcp.atlassian.com/v2/mcp')
@@ -117,10 +118,13 @@ export async function finishOAuth(session: Session, code: string) {
   await session.client?.close().catch(() => {})
   await connect(session)
 }
-export async function loadJira(session: Session, full: boolean) {
+export async function loadJira(session: Session, full: boolean, config?: PrivateJiraSettings) {
   // 재조회 실패 후 이전 결과가 최신 결과처럼 일반 화면에 남지 않게 합니다.
   session.snapshot = undefined
   if (!session.client || !session.tool || session.closed) throw new PrivateJiraError('SESSION_REQUIRED')
+  const settings = config ?? readPrivateJiraSettings()
+  const jiraPageSchema = createJiraPageSchema(settings.projectKey)
+  const jiraJql = `project = ${settings.projectKey} ORDER BY updated DESC, key ASC`
   const rows: unknown[] = []
   let nextPageToken: string | undefined
   const tokens = new Set<string>()
@@ -128,7 +132,7 @@ export async function loadJira(session: Session, full: boolean) {
   for (let page = 0; page < (full ? 50 : 1); page++) {
     if (session.closed) throw new PrivateJiraError('SESSION_REQUIRED')
     const result = await session.client.callTool({ name: session.tool, arguments: {
-      cloudId: JIRA_SITE, jql: jiraJql, fields: jiraFields, maxResults: full ? 100 : 20,
+      cloudId: settings.site, jql: jiraJql, fields: jiraFields, maxResults: full ? 100 : 20,
       view: 'full', ...(nextPageToken ? { nextPageToken } : {}),
     } }, undefined, { timeout: 30_000 })
     if (result.isError) throw new PrivateJiraError('JIRA_QUERY_FAILED')
@@ -148,7 +152,7 @@ export async function loadJira(session: Session, full: boolean) {
     tokens.add(nextPageToken)
   }
   if (full && !complete) throw new PrivateJiraError('JIRA_INCOMPLETE')
-  const snapshot = { ...mapJiraIssues(rows), complete, dataAsOf: new Date().toISOString() }
+  const snapshot = { ...mapJiraIssues(rows, settings.projectKey), complete, dataAsOf: new Date().toISOString() }
   if (session.closed) throw new PrivateJiraError('SESSION_REQUIRED')
   session.snapshot = snapshot
   console.info('JIRA_QUERY_OK', JSON.stringify({ count: snapshot.issues.length, complete: snapshot.complete }))

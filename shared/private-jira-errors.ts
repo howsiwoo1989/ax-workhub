@@ -1,4 +1,5 @@
 export const privateJiraMessages = {
+  JIRA_CONFIG_REQUIRED: '로컬 서버의 AX_JIRA_SITE·AX_JIRA_PROJECT 설정을 확인해 주세요. 실제 값은 Git 제외된 .env.local에만 보관합니다.',
   SESSION_REQUIRED: '로컬 연결을 찾을 수 없거나 인증이 만료됐습니다. 서버 재시작·연결 해제 여부를 확인하고 Atlassian 계정으로 다시 연결해 주세요.',
   JIRA_RESPONSE_INVALID: 'Jira 응답 형식을 확인하지 못했습니다. 연결을 해제한 뒤 다시 연결해 주세요.',
   JIRA_QUERY_FAILED: 'Jira 조회를 완료하지 못했습니다. LOCAL 사이트 접근 동의와 계정 권한을 확인해 주세요.',

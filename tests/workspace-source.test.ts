@@ -1,3 +1,4 @@
+const syntheticSettings = { site: 'https://synthetic-test.atlassian.net', projectKey: 'LOCAL' }
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { workspaceFromSnapshot } from '../shared/workspace-source'
@@ -25,6 +26,6 @@ test('어시스턴트는 실제 프로젝트 키를 조건으로 사용하며 �
 })
 test('전체 재조회 실패는 이전 서버 스냅샷을 무효화한다', async () => {
   const session = { snapshot, client: { callTool: async () => { throw new Error('합성 장애') } }, tool: 'searchJiraIssuesUsingJql', closed: false } as unknown as Parameters<typeof loadJira>[0]
-  await assert.rejects(loadJira(session, true))
+  await assert.rejects(loadJira(session, true, syntheticSettings))
   assert.equal(session.snapshot, undefined)
 })

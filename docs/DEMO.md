@@ -45,7 +45,7 @@
 
 ## 설명이 필요한 경우
 
-- 설계 이유·예상 질문·답변 초안: [INTERVIEW](INTERVIEW.md), [DECISIONS](DECISIONS.md)
+- 설계 이유·대안과 선택 근거: [DECISIONS](DECISIONS.md)
 - 구현·검증·인수 상태: [ACCEPTANCE](ACCEPTANCE.md)
 - 시연 화면의 자동 관찰 원본: [리허설 기록](evidence/demo-pm052/rehearsal.json)
 - 성과 측정: [METRICS](METRICS.md)
