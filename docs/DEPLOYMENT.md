@@ -215,3 +215,13 @@ npm run test:deployment
 - 기능 커밋: 5275e2bea2b34491fa31f43c80979e15caaead63. main push 후 동일 SHA의 Vercel success(Deployment has completed)를 확인했습니다. [Vercel 배포](https://vercel.com/howsiwoo/ax-workhub/73mUkDYVa917d5JhggPbmaGVvgQE), [Git 배포 근거](evidence/git-deployment-pm055-results.json). 기존 Git 자동 배포이며 별도 소스 업로드/배포 생성 API는 사용하지 않았습니다.
 - 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·WEB-1 합성 완료 후보·자동 반영 없음·로컬 Jira 전용 6개 경로 404를 확인했습니다. Chromium 375/1440px에서 담당자 선택/제외·인수인계·보고서/어시스턴트·저장 후 새로고침 복원/명시 삭제·기존 편집 보호·프로젝트/말투 기본값·완료 후보/3종 복사 회귀를 통과했습니다. [공개 검증 원본](evidence/public-pm055-results.json).
 - 한계: 실제 완료 이력 추가 연동은 보류, 저장 보완의 사용자 직접 재검수·실계정 장기 운영·시간 절감/ROI는 새로 검증한 것으로 기록하지 않습니다. 위 실제 로컬 기능 사용자 체크는 사용자의 인수 기록이며 Codex가 실데이터를 직접 재조회한 근거로 확대하지 않습니다. 후속 배포 근거 문서 push도 동일 SHA의 Vercel 완료 체크·공개 URL을 확인하고 최종 SHA는 완료 보고에 제공합니다.
+
+
+## PM-056 — 공개 전 정리 이력의 승인된 원격 반영 (Public 전환 보류)
+
+- 승인: 사용자 ‘확인했어. origin 복원하고 원격 main 강제 푸시 진행해 줘. (Public 전환은 아직 보류)’. 기존 로컬 정리·검증 후 원격 확인 대기는 이 승인으로 해소했습니다.
+- 실행: 원격 main이 저장된 이전 값과 일치하는지 읽기 확인한 후 origin을 복원하고, 명시적 force-with-lease로 main만 e083de49368203269d3825ed17c9ac636169b5d3에 갱신했습니다. 다른 브랜치·태그·stash를 원격에 쓰거나 저장소 가시성을 변경하지 않았습니다.
+- Git 검증: main 동기화 0/0, 원격 새 mirror clone의 개인 문서 전체 로그 빈 결과/객체 경로 부재, 로컬 개인 문서 ignore·stash 보존 확인. GitHub API의 private=true·visibility=private를 확인했으며 조회 시 fork 수는 0입니다. 내부 캐시·PR 참조까지 제거됐다고 주장하지 않습니다.
+- 배포: 동일 SHA의 Vercel success(Deployment has completed)를 확인했습니다. [Vercel 배포](https://vercel.com/howsiwoo/ax-workhub/GXxmSXsSfa6HGFE5czZMkD9cpi37). 기존 Git 자동 배포이며 별도 배포 생성 API를 사용하지 않았습니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·합성 완료 후보·자동 반영 없음·로컬 전용 6개 경로 404, Chromium의 설정 제외 목록 저장/새로고침 복원/삭제와 보고서 제외를 확인했습니다. [원격/배포 자동 원본](evidence/public-cleanup-remote-results.json).
+- 한계: 타입·126개 단위·Vercel preset 로컬 빌드는 직전 로컬 정리에서 완료한 기록이며 이번 원격 반영에서 재실행하지 않았습니다. 실제 Jira 조회·Public 전환·GitHub 내부 캐시/PR 정리는 실행하지 않았습니다. 후속 기록 커밋은 일반 fast-forward로 반영하고 그 SHA의 Vercel 완료 및 공개 URL도 확인합니다.

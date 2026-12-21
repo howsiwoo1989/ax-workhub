@@ -1,6 +1,6 @@
 # 공개 전 보안·문서 점검
 
-상태: 로컬 정리·검증 완료, 원격 최종 확인 대기. 원격 force push와 저장소 Public 전환은 실행하지 않았습니다.
+상태: 사용자 승인 후 로컬·원격 main 정리와 배포 확인 완료. 저장소는 Private이며 Public 전환은 보류합니다. 아래 대기 기록은 승인 전 상태입니다.
 
 ## 범위
 
@@ -40,3 +40,12 @@ force push만으로 다른 복제본·포크·GitHub 캐시·PR 참조까지 삭
 - 원격 push·저장소 Public 전환·배포는 이번 작업에서 실행하지 않았습니다. 현재 상태는 **로컬 정리 완료 / 원격 최종 승인 대기**입니다.
 
 검증 원본은 [공개 전 점검 결과](evidence/public-cleanup-results.json)를 참고하세요. 백업의 실제 경로·개인 파일 내용·치환 전 실제 값·대응표는 공개 증빙에 포함하지 않습니다.
+
+
+## 원격 main 반영 완료 · Public 전환 보류
+
+사용자 ‘확인했어. origin 복원하고 원격 main 강제 푸시 진행해 줘. (Public 전환은 아직 보류)’를 최종 승인으로 확인했습니다. origin을 복원하고 원격 main이 확인 당시 값 그대로인지 읽기 검증한 뒤, 그 값을 명시한 force-with-lease로 main만 갱신했습니다. 위 원격 대기/임시 해제 설명은 승인 전 로컬 단계의 기록입니다.
+
+원격을 새 mirror로 복제해 개인 문서의 전체 Git 로그와 객체 경로가 없는 것을 확인했습니다. 로컬 파일의 ignore와 stash 보존, main 동기화도 확인했습니다. GitHub API의 현재 visibility=private·private=true를 확인했고 가시성 변경 API는 호출하지 않았습니다. 조회 시 fork 수는 0개였으며, 이것을 GitHub 내부 캐시·PR 참조까지 정리됐다는 근거로 확대하지 않습니다.
+
+이력 정리 커밋 e083de49368203269d3825ed17c9ac636169b5d3의 Vercel 완료 체크와 공개 Mock·비공개 Jira 6개 경로 404·설정 저장/복원/삭제·보고서 담당자 제외를 확인했습니다. 원격 반영 증빙은 [원본](evidence/public-cleanup-remote-results.json), 배포 경과는 [DEPLOYMENT](DEPLOYMENT.md)를 따릅니다. 코드 변경이 없어 타입/126개 단위/로컬 빌드는 앞선 완료 결과를 유지하며 이번에는 Git/공개 배포 검증만 수행했습니다. 저장소 Public 전환과 GitHub 내부 캐시 정리는 실행하지 않았습니다.

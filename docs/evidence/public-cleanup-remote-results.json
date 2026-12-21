@@ -1,0 +1,89 @@
+{
+  "recordedAt": "2026-12-21T09:21:56.417836+00:00",
+  "approvedAction": "restore origin and update main with explicit force-with-lease",
+  "forceWithLeaseUsed": true,
+  "onlyMainUpdated": true,
+  "publicTransitionPerformed": false,
+  "remoteVerification": {
+    "remoteMain": "e083de49368203269d3825ed17c9ac636169b5d3",
+    "repositoryPrivate": true,
+    "visibility": "private",
+    "freshMirrorInterviewLogEmpty": true,
+    "freshMirrorInterviewPathAbsent": true,
+    "forksCount": 0,
+    "visibilityChanged": false,
+    "checkedVia": "read-only GitHub API and fresh mirror clone"
+  },
+  "gitDeployment": {
+    "sha": "e083de49368203269d3825ed17c9ac636169b5d3",
+    "state": "success",
+    "statuses": [
+      {
+        "context": "Vercel",
+        "state": "success",
+        "description": "Deployment has completed",
+        "target_url": "https://vercel.com/howsiwoo/ax-workhub/GXxmSXsSfa6HGFE5czZMkD9cpi37"
+      }
+    ],
+    "checkedAt": "2026-12-21T09:20:27.797540+00:00",
+    "deployments": []
+  },
+  "publicBoundary": {
+    "baseURL": "https://ax-workhub-tau.vercel.app",
+    "checkedAt": "2026-12-21T09:20:45.037Z",
+    "expectedCommit": "e083de49368203269d3825ed17c9ac636169b5d3",
+    "mode": {
+      "source": "mock"
+    },
+    "paths": [
+      {
+        "path": "/private-jira",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/api/private-jira/status",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/api/private-jira/connect",
+        "method": "POST",
+        "status": 404
+      },
+      {
+        "path": "/api/private-jira/issues",
+        "method": "POST",
+        "status": 404
+      },
+      {
+        "path": "/api/private-jira/callback",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/api/private-jira/disconnect",
+        "method": "POST",
+        "status": 404
+      }
+    ],
+    "completionReview": {
+      "state": "ready",
+      "previous": [
+        "WEB-1"
+      ],
+      "automaticallyAppended": false
+    }
+  },
+  "publicSmoke": {
+    "checkedAt": "2026-12-21T09:20:52.704Z",
+    "expectedCommit": "e083de49368203269d3825ed17c9ac636169b5d3",
+    "baseURL": "https://ax-workhub-tau.vercel.app",
+    "status": "passed",
+    "mode": {
+      "source": "mock"
+    },
+    "persistedRestoreAndClear": true,
+    "reportExclusion": true
+  }
+}
