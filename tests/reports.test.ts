@@ -68,13 +68,58 @@ test('프로젝트 필터·제외 건수·중복 메타데이터와 원본 불�
 })
 test('상태·담당자·직무 문구 및 그룹 사이 빈 줄', () => {
   const report = buildWeeklyReport(mockIssues, request, metadata)
-  assert.match(report.markdown, /완료담당: 미지정/)
-  assert.match(report.markdown, /담당: 미지정 \/ 상태: 미분류/)
+  const html = renderReportMarkdown(report.markdown)
+  assert.match(html, /상태: 완료 \(원본: 완료\) \/ 담당: 미지정/)
+  assert.match(html, /상태: 미분류 \(원본: 검토 대기\) \/ 담당: 미지정/)
   assert.match(report.markdown, /\(직무 미분류\)/)
   assert.match(report.markdown, /\(FE\/BE\)/)
   assert.doesNotMatch(report.markdown, /가상 웹 서비스/)
   assert.equal(report.sourceIssueKeys.current.filter(key => key === 'HUB-1').length, 1)
   for (const status of ['todo', 'in_progress', 'unknown']) assert.doesNotMatch(buildWeeklyReport([{ ...sample, status }], request, metadata).markdown, /완료담당:/)
+})
+
+test('완료·재오픈·홀딩 원본 상태를 보존하며 현재 담당자를 완료 행위자로 표현하지 않는다', () => {
+  const data = [
+    { ...sample, key: 'T-1', status: 'done', sourceStatus: '배포 완료', assignee: { id: 'mock-owner', displayName: '가상 담당자' } },
+    { ...sample, key: 'T-2', status: 'todo', sourceStatus: '재오픈' },
+    { ...sample, key: 'T-3', status: 'unknown', sourceStatus: '홀딩' },
+  ]
+  const report = buildWeeklyReport(data, request, metadata)
+  const html = renderReportMarkdown(report.markdown)
+  assert.match(html, /상태: 완료 \(원본: 배포 완료\) \/ 담당: 가상 담당자/)
+  assert.match(html, /상태: 예정 \(원본: 재오픈\) \/ 담당: 미지정/)
+  assert.match(html, /상태: 미분류 \(원본: 홀딩\) \/ 담당: 미지정/)
+  assert.doesNotMatch(report.markdown, /완료담당:/)
+  assert.deepEqual(report.sourceIssueKeys.current, ['T-1', 'T-2', 'T-3'])
+})
+
+test('원본 상태의 제어문자도 이스케이프해 보고서 구조와 복사 출력의 안전성을 유지한다', () => {
+  const report = buildWeeklyReport([{ ...sample, sourceStatus: '**완료**\n## 삽입 <img src=x> [실행](javascript:alert(1))' }], request, metadata)
+  const html = renderReportMarkdown(report.markdown)
+  assert.equal((html.match(/<h2>/g) ?? []).length, 2)
+  assert.doesNotMatch(html, /<img|href=|<strong>완료/)
+  assert.match(html, /원본:/)
+})
+
+test('선택 프로젝트의 포함·기한 없음·기간 밖이 중복 없이 대조되고 최신 스냅샷만 제외 근거에 남는다', () => {
+  const periods = { previous: { startDate: '2026-12-14', endDate: '2026-12-18' }, current: { startDate: '2026-12-21', endDate: '2026-12-25' }, projectKeys: ['T'] }
+  const data = [
+    { ...sample, key: 'T-1', dueDate: undefined },
+    { ...sample, key: 'T-1', dueDate: '2026-12-16', updatedAt: '2026-12-21T00:00:00Z' },
+    { ...sample, key: 'T-2', dueDate: undefined },
+    ...['2026-12-13', '2026-12-19', '2026-12-26'].map((dueDate, i) => ({ ...sample, key: `T-${i + 3}`, dueDate })),
+    { ...sample, key: 'X-1', project: { key: 'X', name: '별도 프로젝트' }, dueDate: undefined },
+  ]
+  const original = JSON.stringify(data)
+  const report = buildWeeklyReport(data, periods, metadata)
+  const keys = [...report.sourceIssueKeys.previous, ...report.sourceIssueKeys.current, ...report.undatedIssues.map(issue => issue.key), ...report.periodExcludedIssues.map(issue => issue.key)]
+  assert.deepEqual(report.undatedIssues.map(issue => issue.key), ['T-2'])
+  assert.deepEqual(report.periodExcludedIssues.map(issue => issue.key), ['T-3', 'T-4', 'T-5'])
+  assert.equal(new Set(keys).size, 5)
+  assert.equal(keys.length, report.diagnostics.selectedIssueCount)
+  assert.equal(report.projectExcludedCount, 1)
+  assert.equal(report.duplicateCount, 1)
+  assert.equal(JSON.stringify(data), original)
 })
 
 test('기획·개발 매핑과 충돌 안내를 보고서에 표시하고 기존 미분류를 보존한다', () => {

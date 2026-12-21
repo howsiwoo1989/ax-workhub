@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { issueSchema, normalizeIssues, statusLabels, formatDiscipline, disciplineMappingNotes, type Issue } from './issues'
+import { issueSchema, normalizeIssues, formatIssueStatus, formatDiscipline, disciplineMappingNotes, type Issue } from './issues'
 
 const dateSchema = z.iso.date({ error: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' })
 const periodSchema = z.object({ startDate: dateSchema, endDate: dateSchema }).strict()
@@ -44,9 +44,15 @@ export function defaultWeeklyPeriods(now = new Date()): WeeklyRequest {
   return { previous: { startDate: date(-7), endDate: date(-1) }, current: { startDate: date(0), endDate: date(6) }, projectKeys: [] }
 }
 
-export function filterPeriod(issues: Issue[], period: WeeklyRequest['current']) {
-  // Jira 기한은 시각 없는 YYYY-MM-DD입니다. 검증된 날짜를 양 끝 포함으로 비교합니다.
-  return issues.filter(issue => issue.dueDate && issue.dueDate >= period.startDate && issue.dueDate <= period.endDate)
+export function filterPeriod(issues: Issue[], period: WeeklyRequest['current'], basis: 'dueDate' | 'updatedAt' = 'dueDate') {
+  // 수정 시각은 한국 날짜로 변환하며 기존 기한 기준과 양 끝 포함 정책은 유지합니다.
+  const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+  return issues.filter(issue => {
+    const parts = basis === 'updatedAt' ? formatter.formatToParts(new Date(issue.updatedAt)) : []
+    const part = (type: string) => parts.find(value => value.type === type)!.value
+    const date = basis === 'dueDate' ? issue.dueDate : `${part('year')}-${part('month')}-${part('day')}`
+    return date && date >= period.startDate && date <= period.endDate
+  })
 }
 
 function diagnosePeriod(issues: Issue[], period: WeeklyRequest['current'], dataAsOf: string) {
@@ -73,7 +79,7 @@ export function splitReportTitle(summary: string) {
 function reportLine(issue: Issue, title: string) {
   const discipline = formatDiscipline(issue.discipline)
   const owner = escapeMarkdown(issue.assignee?.displayName ?? '미지정')
-  const assignment = issue.status === 'done' ? `완료담당: ${owner}` : `담당: ${owner} / 상태: ${statusLabels[issue.status]}`
+  const assignment = `상태: ${escapeMarkdown(formatIssueStatus(issue))} / 담당: ${owner}`
   const mappingNote = issue.disciplineMapping && issue.disciplineMapping !== 'mapped' ? ` / 직무 확인: ${disciplineMappingNotes[issue.disciplineMapping]}` : ''
   return `- **${escapeMarkdown(title)}** (${discipline}), — ${assignment}${mappingNote}`
 }

@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { assistantTemplates, assistantRequestSchema, createAssistantDraft, type AssistantRequest } from '~/shared/assistant'
+import { assistantPeriod, assistantTemplates, assistantRequestSchema, createAssistantDraft, type AssistantRequest } from '~/shared/assistant'
 import { issuesResponseSchema, projectsResponseSchema, statusLabels, type Issue } from '~/shared/issues'
 useHead({ title: 'AI 어시스턴트 · AX WorkHub' })
 const { isPrivate } = await useWorkspaceMode()
 const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
-const request = reactive<AssistantRequest>({ template: 'check', project: '', tone: 'channel', memo: '' })
+const request = reactive<AssistantRequest>({ scope: 'weekly', groupBy: 'assignee', template: 'check', project: '', tone: 'channel', memo: '' })
+const period = ref(assistantPeriod())
+const appliedRange = ref('')
+const appliedGrouping = ref('')
+const rangeLabel = computed(() => request.scope === 'all' ? '전체 기간' : `${period.value.startDate} ~ ${period.value.endDate} (한국 시간, 마지막 수정일 기준·양 끝 포함)`)
 const busy = ref(false)
 const progress = ref('')
 const error = ref('')
@@ -32,7 +36,11 @@ async function generate() {
     await pause()
     progress.value = '초안을 정리하고 있어요'
     await pause()
-    const result = createAssistantDraft(response.issues, parsed.data)
+    const now = new Date()
+    period.value = assistantPeriod(now)
+    const result = createAssistantDraft(response.issues, parsed.data, now)
+    appliedRange.value = rangeLabel.value
+    appliedGrouping.value = parsed.data.template === 'followup' ? (parsed.data.groupBy === 'assignee' ? '담당자별' : '[카테고리]별') : ''
     evidence.value = result.evidence; draft.value = result.draft
     dataAsOf.value = response.dataAsOf; snapshot.value = JSON.stringify(request); generated.value = true
     if (draft.value) { await nextTick(); editor.value?.focus() }
@@ -56,18 +64,22 @@ async function copy() {
     <form class="data-panel" :aria-busy="busy" @submit.prevent="generate">
       <fieldset :disabled="busy"><legend>1. 어떤 업무를 도와드릴까요?</legend><div class="assistant-templates"><label v-for="item in assistantTemplates" :key="item.key" class="assistant-card" :class="{ selected: request.template === item.key }"><input v-model="request.template" type="radio" name="assistant-template" :value="item.key"><strong>{{ item.title }}</strong><span>{{ item.description }}</span></label></div></fieldset>
       <fieldset :disabled="busy" class="assistant-conditions"><legend>2. 조건을 선택해 주세요</legend>
+        <label v-if="request.template === 'followup'">팔로업 분류<select v-model="request.groupBy"><option value="assignee">담당자별</option><option value="category">[카테고리]별</option></select><span>카테고리는 이슈 제목 앞의 [태그]입니다. 태그가 없으면 카테고리 없음으로 표시합니다.</span></label>
+        <label>대상 기간<select v-model="request.scope"><option value="weekly">전주·금주 업무 기한</option><option value="all">전체 기간</option></select></label>
         <label>대상 프로젝트<select v-model="request.project"><option value="">전체</option><option v-for="project in projects.data.value?.projects ?? []" :key="project.key" :value="project.key">{{ project.key }} · {{ project.name }}</option></select></label>
         <label>톤 / 수신자<select v-model="request.tone"><option value="channel">팀 채널 공지용</option><option value="direct">담당자 1:1 리마인드용</option></select></label>
         <label>한 줄 메모 (선택, 최대 200자)<input v-model="request.memo" maxlength="200" placeholder="예: 다음 회의 전에 확인 부탁드려요"></label>
       </fieldset>
+      <p>선택 범위: {{ rangeLabel }}. 주간 보고서와 같은 기본 날짜 범위를 사용하며 이 화면은 기한(dueDate)이 아닌 마지막 수정일(updatedAt)로 분류합니다.</p>
       <p>1:1 초안도 수신자를 자동 지정하지 않아요. 미지정 이슈는 보낼 대상을 직접 확인해 주세요.</p>
       <p v-if="projects.status.value === 'pending'" role="status">프로젝트를 확인하고 있어요.</p>
       <div v-if="projects.error.value" role="alert">프로젝트를 불러오지 못했어요. <UButton type="button" color="neutral" variant="outline" @click="projects.refresh()">프로젝트 다시 불러오기</UButton></div>
       <UButton type="submit" :loading="busy" :disabled="busy">{{ generated ? '다시 생성' : '초안 만들기' }}</UButton>
       <p role="status" aria-live="polite">{{ progress }}</p><p v-if="error" role="alert">{{ error }}</p>
     </form>
+    <p v-if="generated">초안·근거 적용 범위: {{ appliedRange }}<span v-if="appliedGrouping"> · 초안 분류: {{ appliedGrouping }}</span></p>
     <p v-if="changed" role="status">조건이 바뀌었어요. 아래 결과는 이전 조건의 초안입니다. 다시 생성해 주세요.</p>
-    <section v-if="generated && !evidence.length" class="data-panel" aria-label="대상 이슈 없음"><h2>해당하는 이슈가 없어요</h2><p>선택한 프로젝트에 해당하는 이슈가 없어 초안을 만들지 않았습니다. 다른 프로젝트를 선택해 보세요.</p><UButton :disabled="busy" @click="request.project = ''; generate()">전체 프로젝트로 다시 만들기</UButton></section>
+    <section v-if="generated && !evidence.length" class="data-panel" aria-label="대상 이슈 없음"><h2>해당하는 이슈가 없어요</h2><p>선택한 기간·프로젝트·업무 조건에 해당하는 이슈가 없어 초안을 만들지 않았습니다. 조건을 변경해 보세요.</p><UButton :disabled="busy" @click="request.project = ''; generate()">전체 프로젝트로 다시 만들기</UButton></section>
     <div v-if="generated && evidence.length" class="assistant-review">
       <section class="data-panel"><h2>참조한 원본 이슈 근거 · {{ evidence.length }}건</h2><p>{{ isPrivate ? 'Jira 조회' : 'Mock 데이터' }} 기준 시각: {{ dataAsOf }} · 아래 updatedAt은 마지막 수정 시각입니다.</p><ul class="assistant-evidence"><li v-for="issue in evidence" :key="issue.key"><strong>{{ issue.key }} · {{ issue.summary }}</strong><p>상태: {{ statusLabels[issue.status] }} (원본: {{ issue.sourceStatus }}) · 담당자: {{ issue.assignee?.displayName ?? '미지정' }}</p><p>직무: <IssueDiscipline :issue="issue" /> · 기한: {{ issue.dueDate ?? '미지정' }} · updatedAt: <time :datetime="issue.updatedAt">{{ issue.updatedAt }}</time></p></li></ul></section>
       <section class="data-panel"><h2>생성된 초안 · {{ approved ? '확정 완료' : '검토 필요' }}</h2><label for="assistant-draft">근거와 비교하고 직접 수정해 주세요</label><textarea id="assistant-draft" ref="editor" v-model="draft" :disabled="busy" rows="18" /><div class="assistant-actions"><UButton color="neutral" variant="outline" :disabled="busy || !draft.trim()" @click="copy">복사하기</UButton><UButton :disabled="busy || changed || !draft.trim() || approved" @click="() => { approved = true }">최종 승인(확정 완료)</UButton></div><p role="status" aria-live="polite">{{ message }} {{ approved ? '이 화면에서 확정했어요. 전송·저장은 하지 않았으며 수정하면 다시 검토해야 해요.' : '' }}</p></section>

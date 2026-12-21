@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-21T03:08:54.264Z",
+  "completedAt": "2026-12-21T03:09:05.061Z",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "서버 파이프라인은 합성 MCP 단위 시험",
+    "화면은 합성 API 응답·로컬 Jira 모드",
+    "실계정 연결·Jira 추가 조회 미실행"
+  ]
+}

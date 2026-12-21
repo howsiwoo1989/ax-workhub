@@ -41,7 +41,8 @@ try {
     await expect(page.getByTestId('source-previous')).toHaveText('WEB-1')
     await expect(page.getByTestId('source-current')).toHaveText('HUB-1, HUB-10, HUB-11, HUB-12, HUB-13, HUB-2, HUB-3, HUB-4, HUB-5, HUB-6, HUB-7, HUB-8, HUB-9, LAB-1, LAB-2, LAB-3, LAB-4, LAB-5, LAB-6, WEB-2, WEB-3')
     const original = await editor.inputValue()
-    assert.ok(original.includes('완료담당: 미지정'))
+    assert.ok(original.includes('상태: 완료') && original.includes('담당: 미지정'))
+    assert.ok(!original.includes('완료담당:'))
     const edited = `${original}\n## 검수 메모\n**수정 내용**\n<script>window.__unsafe=true</script>\n![이미지](https://example.invalid/a.png)\n[위험](javascript:alert(1))`
     await editor.fill(edited)
     await expect(page.getByRole('region', { name: '미리보기' }).getByRole('heading', { name: '검수 메모' })).toBeVisible()

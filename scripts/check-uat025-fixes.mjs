@@ -27,7 +27,7 @@ try {
     await expect(page.getByTestId('source-current')).toHaveText('해당 기간 업무 없음')
     await expect(page.getByTestId('diagnostic-current')).toContainText('포함 0건 · 기한이 이 기간 이전 3건 · 이 기간 이후 0건')
     await expect(page.getByTestId('diagnostic-current')).toContainText('조회 기준 시각 이후의 기간')
-    await page.getByText('양쪽 기간 밖 업무와 기한 확인 · 2건', { exact: true }).click()
+    await expect(page.getByTestId('excluded-outside')).toContainText('전체 2건')
     const diagnostics = page.getByRole('heading', { name: '기간 포함·제외 확인', exact: true }).locator('..')
     await expect(diagnostics).toContainText('WEB-2')
     await expect(diagnostics).toContainText('WEB-3')

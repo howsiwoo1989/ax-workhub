@@ -6,6 +6,9 @@ useHead({ title: '주간 보고서 · AX WorkHub' })
 const store = useReportStore()
 const { isPrivate, canPersistTemplate } = await useWorkspaceMode()
 const revision = useState('workspace-revision', () => 0)
+const reportRefreshing = useState('workspace-report-refreshing', () => false)
+const snapshotAt = useState('workspace-snapshot-at', () => '')
+const statusEpoch = useState('workspace-status-epoch', () => 0)
 let activeRequest: AbortController | undefined
 onBeforeUnmount(() => activeRequest?.abort())
 const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
@@ -81,17 +84,25 @@ const focusEditor = () => { editor.value?.focus(); editor.value?.select() }
 const periods = [{ key: 'previous', label: '전주업무' }, { key: 'current', label: '금주업무' }] as const
 const changedConditions = computed(() => store.report && store.generatedRequest && JSON.stringify(store.request) !== store.generatedRequest)
 async function generate(request: WeeklyRequest) {
-  if (busy.value) return
+  if (busy.value || reportRefreshing.value) return
   busy.value = true
+  if (isPrivate.value) { reportRefreshing.value = true; statusEpoch.value++ }
   errorMessage.value = ''; copyMessage.value = ''
   const startedAtRevision = revision.value
   activeRequest = new AbortController()
   try {
     const response = await $fetch<unknown>('/api/reports/weekly', { method: 'POST', body: request, retry: 0, signal: activeRequest.signal })
     if (startedAtRevision !== revision.value) return
-    store.accept(weeklyResponseSchema.parse(response), request)
-  } catch { errorMessage.value = '보고서를 생성하지 못했습니다. 조건과 연결 상태를 확인하고 다시 시도해 주세요. 기존 초안은 유지됩니다.' }
-  finally { busy.value = false; activeRequest = undefined }
+    const result = weeklyResponseSchema.parse(response)
+    if (isPrivate.value) snapshotAt.value = result.dataAsOf
+    store.accept(result, request)
+    if (isPrivate.value) await refreshNuxtData().catch(() => {})
+  } catch {
+    if (startedAtRevision !== revision.value) return
+    if (isPrivate.value) snapshotAt.value = ''
+    errorMessage.value = isPrivate.value ? 'Jira 전체 재조회 또는 보고서 생성에 실패했습니다. 기존 초안은 유지됩니다. 기존 초안은 최신 조회 결과가 아니므로 연결 상태를 확인한 뒤 다시 생성해 주세요.' : '보고서를 생성하지 못했습니다. 조건과 연결 상태를 확인하고 다시 시도해 주세요. 기존 초안은 유지됩니다.'
+  }
+  finally { busy.value = false; reportRefreshing.value = false; activeRequest = undefined }
 }
 function requestGeneration() {
   if (busy.value) return
@@ -128,7 +139,7 @@ async function copyMarkdown() {
 <template>
   <div class="page-content report-page">
     <div class="page-heading"><div><p class="eyebrow">Weekly Report</p><h1>주간 보고서</h1><p class="page-description">기간별 업무를 검토·수정하고 서식 또는 일반 텍스트로 복사하세요.</p></div><UBadge color="neutral" variant="subtle">규칙 기반 · {{ isPrivate ? '로컬 Jira' : 'Mock' }}</UBadge></div>
-    <p class="report-policy">Jira 기한으로 전주·금주를 구분합니다. 시작일·종료일을 모두 포함하며 기한 미지정은 보고서에서 숨깁니다. 기한은 예정 일정이며 실제 수행·완료일을 뜻하지 않습니다. 완료담당은 현재 이슈 담당자이며 실제 완료 행위자와 다를 수 있습니다.</p>
+    <p class="report-policy">Jira 기한으로 전주·금주를 구분합니다. 시작일·종료일을 모두 포함하며 기한 미지정은 보고서에서 숨깁니다. 기한은 예정 일정이며 실제 수행·완료일을 뜻하지 않습니다. 상태는 공통 분류와 Jira 원본 상태를 함께 표시합니다. 담당자는 조회 시점의 현재 담당자이며 실제 완료 행위자를 뜻하지 않습니다.</p>
     <div v-if="canFillSample" class="report-actions"><UButton type="button" :disabled="busy" @click="fillSampleTemplate">샘플 TO 채우기</UButton></div>
     <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>{{ canPersistTemplate ? '저장 버튼을 누른 TO 기본 양식만 이 브라우저에 저장합니다. Jira 연결·해제·재조회와 관계없이 유지됩니다. 인증정보는 입력하지 마세요.' : '모드를 확인하지 못해 저장이 제한됩니다. 입력값은 유지합니다.' }} 보고서에서는 월 기준 공통 표 한 개로 사용합니다.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">{{ canPersistTemplate ? '기본 양식 저장' : '기본 양식 적용' }}</UButton></details>
     <p role="status" aria-live="polite">{{ templateMessage }}</p>
@@ -140,7 +151,8 @@ async function copyMarkdown() {
       <div id="report-validation" aria-live="polite"><p v-for="message in validationMessages" :key="message" class="report-error">{{ message }}</p></div>
       <div v-if="!templateValid" role="alert" class="report-error"><p>TO 기본 양식의 필수 항목을 채운 뒤 보고서를 생성하세요.</p><ul><li v-for="(message, index) in templateErrors" :key="index">{{ message }}</li></ul></div>
       <div class="report-actions"><UButton id="report-generate" type="submit" class="refresh-button" :disabled="busy || !templateValid || !validation.success || Boolean(projects.error.value) || projects.status.value === 'pending'" :loading="busy">{{ busy ? '보고서 생성 중' : '보고서 생성' }}</UButton><span v-if="store.dirty">수정된 초안이 있습니다.</span></div>
-      <p v-if="busy" role="status" aria-live="polite">보고서를 생성하는 중입니다. 기존 초안은 결과가 준비될 때까지 유지됩니다.</p>
+      <p v-if="busy" role="status" aria-live="polite">{{ isPrivate ? 'Jira 전체 재조회 후 보고서를 생성하는 중입니다.' : '보고서를 생성하는 중입니다.' }} 기존 초안은 결과가 준비될 때까지 유지됩니다.</p>
+      <p v-else-if="isPrivate" class="source-note">보고서 생성 시 Jira 전체를 다시 조회합니다. 최신 전체 조회가 성공한 결과로만 생성하며 조회 실패 시 기존 데이터를 대신 사용하지 않습니다.</p>
       <p v-if="errorMessage" role="alert" class="report-error">{{ errorMessage }}</p>
     </form>
     <template v-if="store.report">

@@ -26,7 +26,9 @@
     "test:source": "node scripts/check-workspace-source.mjs",
     "test:review": "node scripts/check-uat025-fixes.mjs",
     "test:labels": "node scripts/check-labels.mjs",
-    "test:due": "node scripts/check-due-report.mjs"
+    "test:due": "node scripts/check-due-report.mjs",
+    "test:report-review": "node scripts/check-report-review.mjs",
+    "test:fresh-report": "node scripts/check-fresh-report.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",

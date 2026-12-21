@@ -12,6 +12,7 @@ export const disciplineMappingNotes = {
 } as const
 export const issueSchema = z.object({ key, project: projectSchema, summary: z.string().trim().min(1), status: z.enum(statuses), sourceStatus: z.string().min(1), assignee: z.object({ id: z.string().min(1), displayName: z.string().min(1) }).nullable(), discipline: z.enum(['FE', 'BE', 'FE_BE', 'PLAN']).nullable(), disciplineMapping: z.enum(['mapped', 'missing', 'unmapped', 'conflict']).optional(), updatedAt: z.iso.datetime({ offset: true }).transform(v => new Date(v).toISOString()), dueDate: z.iso.date().optional() })
 export type Issue = z.infer<typeof issueSchema>
+export const formatIssueStatus = (issue: Issue) => `${statusLabels[issue.status]} (원본: ${issue.sourceStatus.trim() || '알 수 없음'})`
 export const formatDiscipline = (value: Issue['discipline']) => value ? disciplineLabels[value] : '직무 미분류'
 export const countsSchema = z.object({ total: z.number().int().nonnegative(), todo: z.number().int().nonnegative(), in_progress: z.number().int().nonnegative(), done: z.number().int().nonnegative(), unknown: z.number().int().nonnegative() })
 export const projectsResponseSchema = z.object({ projects: z.array(projectSchema) })

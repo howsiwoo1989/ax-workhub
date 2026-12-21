@@ -1,5 +1,12 @@
 import { weeklyRequestSchema, buildWeeklyReport } from '../../../shared/reports'
 import { requestWorkspace } from '../../utils/request-workspace'
+import { privateJiraEnabled } from '../../utils/private-jira-guard'
+import { privateSession } from '../../utils/private-jira-session'
+import { buildFreshJiraReport } from '../../utils/private-jira-report'
+import { JIRA_PROJECT, safeJiraValidation } from '../../../shared/private-jira'
+import { PrivateJiraError, privateJiraMessages } from '../../../shared/private-jira-errors'
+import { isError } from 'h3'
+import { z } from 'zod'
 
 export default defineEventHandler(async event => {
   let body: unknown
@@ -8,6 +15,19 @@ export default defineEventHandler(async event => {
   }
   const parsed = weeklyRequestSchema.safeParse(body)
   if (!parsed.success) throw createError({ statusCode: 400, message: '보고서 조건을 확인해 주세요.', data: { code: 'INVALID_REPORT', message: '보고서 조건을 확인해 주세요.', fields: parsed.error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })) } })
+  if (privateJiraEnabled(Boolean(import.meta.dev))) {
+    const { session } = privateSession(event)
+    if (!session.tool || !session.provider.tokens()) throw createError({ statusCode: 401, message: 'Jira에 먼저 연결해 주세요.', data: { code: 'SESSION_REQUIRED' } })
+    // 전체 조회가 빈 결과여도 승인된 프로젝트 선택은 유효합니다.
+    if (parsed.data.projectKeys?.some(key => key !== JIRA_PROJECT)) throw createError({ statusCode: 400, message: '등록된 프로젝트를 선택해 주세요.', data: { code: 'INVALID_PROJECT' } })
+    try { return await buildFreshJiraReport(session, parsed.data) }
+    catch (error) {
+      if (isError(error) && error.statusCode === 409) throw error
+      if (error instanceof z.ZodError || error instanceof SyntaxError) console.info('JIRA_CONTRACT_STAGE', JSON.stringify(safeJiraValidation(error)))
+      const code = error instanceof PrivateJiraError ? error.code : error instanceof z.ZodError || error instanceof SyntaxError ? 'JIRA_RESPONSE_INVALID' : 'JIRA_QUERY_FAILED'
+      throw createError({ statusCode: code === 'SESSION_REQUIRED' ? 401 : 502, message: privateJiraMessages[code], data: { code } })
+    }
+  }
   const workspace = requestWorkspace(event)
   if (parsed.data.projectKeys?.some(key => !workspace.projects.some(project => project.key === key))) throw createError({ statusCode: 400, message: '존재하지 않는 프로젝트입니다.', data: { code: 'INVALID_PROJECT', message: '등록된 프로젝트를 선택해 주세요.' } })
   try {
