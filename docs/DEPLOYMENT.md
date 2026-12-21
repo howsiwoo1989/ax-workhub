@@ -193,3 +193,14 @@ npm run test:deployment
 - 공개 URL: https://ax-workhub-tau.vercel.app. source=mock, 실제 Mock API의 WEB-1 합성 완료 후보·자동 반영 없음·비공개 Jira 6개 경로 404를 확인했습니다. [공개 경계](evidence/public-pm051-results.json).
 - 공개 Chromium 375/1440px에서 보고서 생성·완료 후보 표시·선택 반영·중복 방지를 재확인했습니다. [공개 데모 확인](evidence/demo-pm051-results.json). 이번 검증을 전체 회귀/새 사용자 직접 인수/실제 Jira 이력이나 운영 성과 검증으로 확대하지 않습니다.
 - 실제 완료 이력 지원 도구·권한·페이지/상태 매핑·원본 변경 중 일관성·속도/ROI는 미검증 및 실행 보류입니다. 기존 기초 로컬 Jira 읽기 기록과 이번 추가 이력 확장을 구분합니다. 후속 근거 문서 push도 같은 SHA의 Vercel 성공 체크 및 공개 동작을 확인하고 마지막 커밋은 완료 보고에 제공합니다.
+
+
+## PM-052 — 시연 순서 가이드·화면 자료 배포 (2026-12-21)
+
+- 승인: 사용자 ‘현재까지 커밋 배포 진행해줘’. 기존 문서와 겹치지 않게 줄인 시연 순서·입력값·예상 화면 가이드, 화면 4장/자동 리허설, 관련 문서 링크와 사용자 UAT 원문 변경을 반영했습니다. 사용자 직접 발표·실측 시간·업무 성과를 새로 완료한 것으로 기록하지 않습니다.
+- 범위: 문서·이미지 12개 파일. 제품 코드·Mock 데이터·외부 LLM·실제 Jira 완료 이력 연동은 변경하지 않았습니다. 사용자 체크/메모는 내용을 보존했고 변경 줄 개행만 정리했습니다. 기존 stash·환경변수·인증정보·캐시는 포함하지 않았습니다.
+- 검증: 상대 파일 링크·Markdown 형식·PNG 4개·리허설 JSON·인증정보 패턴·UAT 원문 보존 확인 통과. 코드 변경이 없어 이번에 로컬 타입 검사·단위 테스트·로컬 빌드는 재실행하지 않았습니다. 기존 109건 통과 기록은 PM-050 근거로 구분합니다.
+- 커밋: 554bd41a9091dc086c76b2a40decdc28e26db7c8. fetch 후 HEAD/origin/main 0/0을 확인하고 main push했으며 동일 SHA의 Vercel 체크 success(Deployment has completed)를 확인했습니다. [배포 체크](https://vercel.com/howsiwoo/ax-workhub/C4jdNUuZV9fEjjWAtDUU32BtApha), [Git 근거](evidence/git-deployment-pm052-results.json). 기존 Git 자동 배포이며 별도 소스 업로드/배포 생성 API는 사용하지 않았습니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·WEB-1 합성 후보·본문 자동 삽입 없음·비공개 Jira 6개 경로 404를 확인했습니다. [공개 경계](evidence/public-pm052-results.json).
+- 공개 Chromium 375/1440px에서 보고서 생성·완료 후보 표시·선택 반영·중복 방지를 재확인했습니다. [공개 확인](evidence/public-demo-pm052-results.json). 상세 8단계 시연 관찰/화면은 [기존 자동 리허설](evidence/demo-pm052/rehearsal.json)이며 이번 전체 회귀나 사용자 직접 시연으로 확대하지 않습니다.
+- 실제 Jira 완료 이력 조회/코드 연동은 PM-051의 보류를 유지하고 운영 효과/ROI는 미측정입니다. 후속 근거 문서 push도 같은 SHA의 Vercel 완료 체크와 공개 동작을 확인하며 마지막 커밋은 완료 보고에 제공합니다.
