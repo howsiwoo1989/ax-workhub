@@ -690,3 +690,10 @@ PM-053 체크 6개와 PM-054 체크 7개·배포 승인을 사용자 원문으�
 ## AC-044~047 / PM-055 배포 결과
 
 기능 커밋 5275e2b의 Vercel success 및 공개 Mock 경계(비공개 Jira 6개 경로 404), Chromium 375/1440px 담당자 제외·인수인계·세 화면 반영·새로고침 복원/전체 해제·기본값·기존 편집 보존·완료 후보와 3종 복사 회귀를 확인했습니다. [공개 원본](evidence/public-pm055-results.json), [Git 배포 원본](evidence/git-deployment-pm055-results.json). 승인된 리소스/설정·메모리 집계·최소 ID 저장 보완은 공개 Mock 릴리스 완료이며 로컬 실제 완료 이력 추가 조회와 운영 성과는 계속 보류/미측정입니다. 최종 문서 반영 배포의 SHA·상태는 완료 보고에 연결합니다.
+
+
+## PM-056 — 공개 전 이력·문서·설정 정리 검증
+
+사용자 요청 범위의 로컬 정리를 완료했습니다. 개인 문서의 원본 일치 복원/ignore·전체 Git 로그 빈 결과·원래 blob 제거·기존 stash 보존, 알려진 조직 주소/프로젝트·사내 커밋 이메일의 객체/메타데이터 정리와 빌드 산출물 검사를 통과했습니다. 세부 범위·제한·백업 및 원격 연결 상태는 [PUBLIC_RELEASE_REVIEW](PUBLIC_RELEASE_REVIEW.md), 자동 결과는 [원본](evidence/public-cleanup-results.json)을 따릅니다.
+
+`npm run check` 통과, `npm test` 126개 통과·실패 0, `npm run build` Vercel preset 통과를 확인했습니다. 동적 프로젝트 계약·서버 전용 사이트 검증·잘못된 설정 차단은 합성 단위 시험으로 확인했습니다. 실제 Jira 재연결/조회·최종 보완의 사용자 직접 검수·원격 캐시/PR/포크 정리는 미실행이며 원격 force push와 Public 전환은 최종 승인 대기입니다. 개인 문서는 로컬 전용으로 유지하고 공개 링크에서는 제외합니다.

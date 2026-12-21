@@ -1,0 +1,29 @@
+{
+  "interviewLogEmpty": true,
+  "interviewPathAbsentFromAllRefs": true,
+  "originalInterviewBlobAbsent": true,
+  "localRestoreMatchesBackup": true,
+  "knownPrivateIdentifiersAbsentFromAllBlobsAndCommitMetadata": true,
+  "credentialPatternMatches": 0,
+  "blobsScanned": 477,
+  "stashEntries": 1,
+  "stashChangedFilesPreserved": 6,
+  "removedCheckpointRefs": 3,
+  "remotePushPerformed": false,
+  "originTemporarilyDetached": true,
+  "knownOrganizationProjectRemoved": true,
+  "buildTextFilesScanned": 1521,
+  "knownPrivateIdentifiersInBuild": 0,
+  "npmRunCheck": "passed",
+  "npmTest": {
+    "passed": 126,
+    "failed": 0
+  },
+  "npmRunBuild": "passed (vercel preset)",
+  "recordedAt": "2026-12-21T09:16:44.376096+00:00",
+  "phase": "local cleanup before user-approved remote update",
+  "finalLocalMarkdownLinksChecked": 169,
+  "brokenLocalMarkdownLinks": 0,
+  "privateMarkdownLinks": 0,
+  "liveDemoHttpStatus": 200
+}
