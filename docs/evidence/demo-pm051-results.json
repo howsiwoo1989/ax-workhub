@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-21T04:36:39.503Z",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ]
+}
