@@ -158,3 +158,15 @@ npm run test:deployment
 - 기존 주요 화면/API·보고서 근거·서식 클립보드·기본 양식 명시 저장/새로고침·원본 불변도 두 화면 크기에서 통과했습니다. [배포 회귀 근거](evidence/deployment-pm048-results.json).
 - 초기 검사 시도는 SSR 버튼의 hydration 준비 전 키 입력과 프로덕션 CSS hex 소문자 변환에 따른 검사 실패였습니다. networkidle 대기·색상 대소문자 정규화로 검사 코드를 보정한 뒤 통과했으며 제품 코드는 추가 변경하지 않았습니다. [초기 시도](evidence/public-pm048-initial-attempt.json), [색상 검사 시도](evidence/public-pm048-color-attempt.json)를 보존합니다.
 - Codex 공개 자동 검증이며 실기기·스크린리더·실제 Jira·운영 ROI 검수는 아닙니다. 외부 LLM 호출·실제 데이터 전송 없이 규칙 기반을 유지합니다. 과거 인수/검증 대기 문구는 당시 상태이며 이번 배포 승인은 PM_LOG 후속 기록을 따릅니다. 근거 문서 후속 push도 동일 SHA의 Vercel 완료·공개 동작을 확인하며 최종 SHA는 완료 보고에 제공합니다.
+
+
+## PM-049 — 최신 Jira 조회 보고서·근거 검토·어시스턴트 개선 배포 (2026-12-21)
+
+- 승인: 사용자 ‘해당 부분 수정 후 커밋, 배포 진행해줘’. 이번 대화의 어시스턴트 주간/전체 기간·담당자/카테고리 팔로업·보고서 제외 근거/원본 상태·최신 전체 조회 후 생성을 릴리스했습니다. 사용자 직접 UAT 수행이나 실제 Jira 운영 검증으로 확대하지 않습니다.
+- 동기화·범위: fetch 후 HEAD/origin/main 0/0, 승인된 코드·문서·합성 근거 27개 파일을 커밋했습니다. 개인 INTERVIEW·.env/인증정보·캐시·기존 PM-032 stash는 제외했습니다. 인덱스의 인증정보 패턴 검사와 git diff --check 통과입니다.
+- 기능 커밋: 5eeb7d765355df0dbd57ed4ab60930365055e60f. main push 후 같은 SHA의 Vercel GitHub 체크가 pending → success(Deployment has completed)로 전환됐습니다. 별도 배포 생성/CLI 소스 업로드 없이 기존 Git 자동 배포를 사용했습니다. [배포 체크](https://vercel.com/howsiwoo/ax-workhub/6HYqz2Lpd3pV683K5mPqhmxB8AaR), [Git 근거](evidence/git-deployment-pm049-results.json).
+- 사전 검증: npm run check·npm test 98/98·Vercel preset 프로덕션 빌드 통과. 실제 Jira 계정 없이 합성 MCP의 전체 페이지/새 결과/실패/빈 결과/동시 요청/진행 중 해제/상한과 로컬 Jira 화면 375/1440px를 검증했습니다. [로컬 생성 근거](evidence/fresh-report-results.json). 기존 Zod 주석 경고는 남습니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. 공개 모드는 Mock이고 비공개 Jira 6개 경로는 모두 404입니다. 최신 원본 상태 안내 반영도 확인했습니다. 실제 Jira 재조회는 승인된 로컬 개발 환경에서만 동작합니다. [공개 경계](evidence/public-pm049-results.json).
+- 공개 Chromium 375/1440px: 주요 화면/API·Mock 22건·보고서 생성·TO 명시 저장/복원·서식 복사·원본 불변 통과. [배포 회귀](evidence/deployment-pm049-results.json).
+- 공개 개선 검증: 제외 사유/이슈 키 검색·원본 상태·세 가지 복사·실패/빈 상태·키보드, 어시스턴트 주간/전체 기간과 담당자/카테고리 분류·수정·복사 실패·조회 실패 시 초안 보존 통과. [보고서 검토](evidence/report-review-public-pm049-results.json), [어시스턴트](evidence/assistant-pm049-results.json).
+- 제한: Codex 자동 검증이며 실제 Jira 수정 반영·실계정 장기 인증·타 도구 비교 성과·운영 ROI·사용자 직접 인수는 미실행입니다. 이전 Windows node-server 직접 실행 문제는 재검증하지 않았고 이번 공개 Vercel 환경의 동작으로 대체해 해결했다고 주장하지 않습니다. 후속 근거 문서 push도 같은 커밋의 Vercel 성공 체크·공개 URL을 확인하며 마지막 SHA는 완료 보고에 제공합니다.

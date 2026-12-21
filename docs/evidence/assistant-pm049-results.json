@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-21T03:14:58.199629+00:00",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "expectedCommit": "5eeb7d765355df0dbd57ed4ab60930365055e60f",
+  "widths": [
+    375,
+    1440
+  ],
+  "checks": [
+    "weekly/all scope",
+    "assignee/category followup grouping",
+    "evidence count",
+    "changed-condition notice",
+    "draft editing",
+    "clipboard failure",
+    "API failure preserves draft"
+  ],
+  "limits": [
+    "Mock data and synthetic API fixtures",
+    "Chromium automation, not direct user UAT or actual Jira"
+  ]
+}

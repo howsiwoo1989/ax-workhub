@@ -1,0 +1,41 @@
+{
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "checkedAt": "2026-12-21T03:13:43.462Z",
+  "expectedCommit": "5eeb7d765355df0dbd57ed4ab60930365055e60f",
+  "mode": {
+    "source": "mock"
+  },
+  "paths": [
+    {
+      "path": "/private-jira",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/status",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/connect",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/issues",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/callback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/disconnect",
+      "method": "POST",
+      "status": 404
+    }
+  ],
+  "latestContent": true
+}
