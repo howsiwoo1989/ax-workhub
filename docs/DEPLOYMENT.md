@@ -204,3 +204,14 @@ npm run test:deployment
 - 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·WEB-1 합성 후보·본문 자동 삽입 없음·비공개 Jira 6개 경로 404를 확인했습니다. [공개 경계](evidence/public-pm052-results.json).
 - 공개 Chromium 375/1440px에서 보고서 생성·완료 후보 표시·선택 반영·중복 방지를 재확인했습니다. [공개 확인](evidence/public-demo-pm052-results.json). 상세 8단계 시연 관찰/화면은 [기존 자동 리허설](evidence/demo-pm052/rehearsal.json)이며 이번 전체 회귀나 사용자 직접 시연으로 확대하지 않습니다.
 - 실제 Jira 완료 이력 조회/코드 연동은 PM-051의 보류를 유지하고 운영 효과/ROI는 미측정입니다. 후속 근거 문서 push도 같은 SHA의 Vercel 완료 체크와 공개 동작을 확인하며 마지막 커밋은 완료 보고에 제공합니다.
+
+
+## PM-055 — 인수 승인된 리소스·설정·담당자 제외 및 저장 보완 배포 (2026-12-21)
+
+- 승인: UAT_REPORT PM-053 체크 6개 및 인수/배포 승인, PM-054 체크 7개·담당자 제외 localStorage 저장 수정 요청·배포 승인과 채팅 ‘uat 작성 완료’. 사용자 체크/메모를 보존하고 저장 보완의 자동 검증을 직접 재검수와 구분했습니다.
+- 범위: 42개 파일의 리소스/설정 화면·담당자 공통 제외·인수인계 점검·로컬 리소스 full=true 전체 재조회·기본값/제외 설정 저장·단위/UI 시험·관련 문서. 브라우저 저장은 선택 ID/버전/모드만 허용하며 이름·이슈·초안·인증정보·실제 프로젝트 키는 추가 저장하지 않습니다. 제외 저장 수명은 D029→D030으로 연결했습니다.
+- 최종 개발 검증: 타입 검사, 단위 124개(실패 0), Vercel preset 빌드, Mock/합성 로컬 저장·전체 재조회 경로, 375/1440px 신규/설정/메뉴/완료 후보/최신 보고서 회귀 통과. 상세 결과는 AC-047 및 assignee-storage-results 원본을 따릅니다. 기존 Zod 주석 경고가 남으며 실제 회사 ID·이슈를 자동 시험에 사용하지 않았습니다.
+- 동기화/보존: fetch 후 HEAD/origin/main 0/0, 인덱스 승인 범위·인증정보 패턴·UAT 원문 보존 및 diff 형식 검사를 통과했습니다. 캐시·환경변수·인증정보·기존 stash는 커밋에서 제외했습니다.
+- 기능 커밋: 5275e2bea2b34491fa31f43c80979e15caaead63. main push 후 동일 SHA의 Vercel success(Deployment has completed)를 확인했습니다. [Vercel 배포](https://vercel.com/howsiwoo/ax-workhub/73mUkDYVa917d5JhggPbmaGVvgQE), [Git 배포 근거](evidence/git-deployment-pm055-results.json). 기존 Git 자동 배포이며 별도 소스 업로드/배포 생성 API는 사용하지 않았습니다.
+- 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·WEB-1 합성 완료 후보·자동 반영 없음·로컬 Jira 전용 6개 경로 404를 확인했습니다. Chromium 375/1440px에서 담당자 선택/제외·인수인계·보고서/어시스턴트·저장 후 새로고침 복원/명시 삭제·기존 편집 보호·프로젝트/말투 기본값·완료 후보/3종 복사 회귀를 통과했습니다. [공개 검증 원본](evidence/public-pm055-results.json).
+- 한계: 실제 완료 이력 추가 연동은 보류, 저장 보완의 사용자 직접 재검수·실계정 장기 운영·시간 절감/ROI는 새로 검증한 것으로 기록하지 않습니다. 위 실제 로컬 기능 사용자 체크는 사용자의 인수 기록이며 Codex가 실데이터를 직접 재조회한 근거로 확대하지 않습니다. 후속 배포 근거 문서 push도 동일 SHA의 Vercel 완료 체크·공개 URL을 확인하고 최종 SHA는 완료 보고에 제공합니다.
