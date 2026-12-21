@@ -1,0 +1,91 @@
+{
+  "recordedAt": "2026-12-21T06:55:06.377049+00:00",
+  "checks": {
+    "npm run check": "passed",
+    "npm test": {
+      "passed": 124,
+      "failed": 0
+    },
+    "npm run build": "passed (vercel preset)",
+    "npm run test:layout": {
+      "status": "passed",
+      "widths": [
+        375,
+        1440
+      ]
+    }
+  },
+  "storage": {
+    "status": "passed",
+    "sources": [
+      "mock",
+      "jira"
+    ],
+    "limits": [
+      "\ud569\uc131 \ub2f4\ub2f9\uc790\u00b7\ub85c\uceec \ubaa8\ub4dc API \uc751\ub2f5",
+      "\uc2e4\uc81c \ud68c\uc0ac ID/\ub0b4\uc6a9\uc744 \uc870\ud68c\u00b7\uae30\ub85d\ud558\uc9c0 \uc54a\uc74c"
+    ]
+  },
+  "scope": {
+    "status": "passed",
+    "widths": [
+      375,
+      1440
+    ],
+    "limits": [
+      "\ud569\uc131 Mock\u00b7Chromium",
+      "\uc2e4\uacc4\uc815 \uc9c1\uc811 UAT\u00b7\ud1f4\uc0ac \ud310\ubcc4\u00b7\uc6b4\uc601 \ud6a8\uacfc \ubbf8\uac80\uc99d"
+    ]
+  },
+  "settingsRegression": {
+    "status": "passed",
+    "widths": [
+      375,
+      1440
+    ],
+    "localSynthetic": true,
+    "limits": [
+      "Chromium\u00b7\ud569\uc131 \ub370\uc774\ud130 \uac80\uc99d",
+      "\uc2e4\uacc4\uc815 Jira \uc9c1\uc811 UAT\u00b7\uc6b4\uc601 \ud6a8\uacfc \ubbf8\uce21\uc815"
+    ]
+  },
+  "completionRegression": {
+    "status": "passed",
+    "startedAt": "2026-12-21T06:54:13.277Z",
+    "completedAt": "2026-12-21T06:54:21.535Z",
+    "widths": [
+      {
+        "width": 375,
+        "status": "passed"
+      },
+      {
+        "width": 1440,
+        "status": "passed"
+      }
+    ],
+    "limits": [
+      "\ud569\uc131 \uc774\ub825\u00b7Mock API\u00b7Chromium",
+      "\uc2e4\uc81c Jira \uc644\ub8cc \uc774\ub825 \uc870\ud68c/\uad8c\ud55c\u00b7\uc0ac\uc6a9\uc790 \uc9c1\uc811 \uac80\uc218\u00b7\uc6b4\uc601 \ud6a8\uacfc \ubbf8\uac80\uc99d"
+    ]
+  },
+  "freshReportRegression": {
+    "status": "passed",
+    "startedAt": "2026-12-21T06:53:15.992Z",
+    "completedAt": "2026-12-21T06:53:26.570Z",
+    "widths": [
+      {
+        "width": 375,
+        "status": "passed"
+      },
+      {
+        "width": 1440,
+        "status": "passed"
+      }
+    ],
+    "limits": [
+      "\uc11c\ubc84 \ud30c\uc774\ud504\ub77c\uc778\uc740 \ud569\uc131 MCP \ub2e8\uc704 \uc2dc\ud5d8",
+      "\ud654\uba74\uc740 \ud569\uc131 API \uc751\ub2f5\u00b7\ub85c\uceec Jira \ubaa8\ub4dc",
+      "\uc2e4\uacc4\uc815 \uc5f0\uacb0\u00b7Jira \ucd94\uac00 \uc870\ud68c \ubbf8\uc2e4\ud589"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ const statusEpoch = useState('workspace-status-epoch', () => 0)
 const revision = useState('workspace-revision', () => 0)
 const report = useReportStore()
 const filters = useIssuesStore()
+const preferences = usePreferencesStore()
 let timer: ReturnType<typeof setInterval> | undefined
 let active: AbortController | undefined
 let disposed = false
@@ -27,9 +28,10 @@ async function status() {
   try {
     const result = await $fetch('/api/private-jira/status', { retry: 0 })
     if (disposed || reportRefreshing.value || startedAtRevision !== revision.value || startedAtEpoch !== statusEpoch.value) return
+    if (!result.connected) { preferences.localProject = '' }
     if ((connected.value && !result.connected) || (snapshotAt.value && snapshotAt.value !== result.snapshotAt)) clearViews()
     connected.value = result.connected; snapshotAt.value = result.snapshotAt
-  } catch { if (!disposed && !reportRefreshing.value && startedAtRevision === revision.value && startedAtEpoch === statusEpoch.value) { connected.value = false; clearViews(); message.value = '연결 상태를 확인하지 못했습니다. 다시 연결해 주세요.' } }
+  } catch { if (!disposed && !reportRefreshing.value && startedAtRevision === revision.value && startedAtEpoch === statusEpoch.value) { connected.value = false; preferences.localProject = ''; clearViews(); message.value = '연결 상태를 확인하지 못했습니다. 다시 연결해 주세요.' } }
 }
 async function run(task: (signal: AbortSignal) => Promise<void>) {
   if (busy.value || reportRefreshing.value) return
@@ -59,12 +61,13 @@ function load() {
   })
 }
 async function disconnect() {
+  preferences.localProject = ''
   active?.abort(); connected.value = false; clearViews()
   try { await $fetch('/api/private-jira/disconnect', { method: 'POST', retry: 0 }); message.value = 'Jira 연결과 보고서 데이터를 지웠습니다. 저장한 TO 기본 양식은 유지합니다. 클립보드는 별도로 지워 주세요.' }
   catch { message.value = '화면 데이터는 지웠습니다. 서버 삭제 확인이 실패했으므로 로컬 서버를 종료해 주세요.' }
   finally { if (!disposed) { snapshotAt.value = ''; clearViews(); await refreshNuxtData() } }
 }
-function hide() { active?.abort(); clearViews() }
+function hide() { active?.abort(); preferences.localProject = ''; clearViews() }
 onMounted(async () => {
   await status()
   window.addEventListener('pagehide', hide)

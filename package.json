@@ -29,7 +29,11 @@
     "test:due": "node scripts/check-due-report.mjs",
     "test:report-review": "node scripts/check-report-review.mjs",
     "test:fresh-report": "node scripts/check-fresh-report.mjs",
-    "test:completion-review": "node scripts/check-completion-review.mjs"
+    "test:completion-review": "node scripts/check-completion-review.mjs",
+    "test:resource-settings": "node scripts/check-resource-settings.mjs",
+    "test:assignee-scope": "node scripts/check-assignee-scope.mjs",
+    "test:resource-refresh": "node scripts/check-resource-refresh.mjs",
+    "test:assignee-storage": "node scripts/check-assignee-storage.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",

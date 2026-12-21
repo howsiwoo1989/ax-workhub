@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { issueSchema, normalizeIssues, formatIssueStatus, formatDiscipline, disciplineMappingNotes, type Issue } from './issues'
 import { buildCompletionReview, completionReviewSchema, unavailableCompletionReview } from './completion-history'
+import { excludedAssigneeIdsSchema, partitionAssignees } from './assignee-scope'
 
 const dateSchema = z.iso.date({ error: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' })
 const periodSchema = z.object({ startDate: dateSchema, endDate: dateSchema }).strict()
@@ -8,6 +9,7 @@ export const weeklyRequestSchema = z.object({
   previous: periodSchema,
   current: periodSchema,
   projectKeys: z.array(z.string().trim().min(1).transform(value => value.toUpperCase())).optional(),
+  excludedAssigneeIds: excludedAssigneeIdsSchema.optional(),
 }).strict().superRefine((value, context) => {
   for (const period of ['previous', 'current'] as const) {
     if (value[period].startDate > value[period].endDate) context.addIssue({ code: 'custom', path: [period, 'endDate'], message: '종료일은 시작일보다 빠를 수 없습니다.' })
@@ -31,6 +33,7 @@ export const weeklyResponseSchema = z.object({
   }),
   periodExcludedIssues: z.array(issueSchema),
   undatedIssues: z.array(issueSchema),
+  assigneeExcludedIssues: z.array(issueSchema).default([]),
   completionReview: completionReviewSchema.default(unavailableCompletionReview),
   dataAsOf: z.iso.datetime(), generatedAt: z.iso.datetime(), mode: z.literal('rules'),
 })
@@ -108,10 +111,11 @@ export function buildWeeklyReport(input: unknown, requestInput: unknown, metadat
   // 중복 제거를 기간 필터보다 먼저 수행해야 오래된 스냅샷이 다시 포함되지 않습니다.
   const normalized = normalizeIssues(input)
   const projectKeys = new Set(request.projectKeys ?? [])
-  const selected = normalized.issues.filter(issue => !projectKeys.size || projectKeys.has(issue.project.key))
+  const projectSelected = normalized.issues.filter(issue => !projectKeys.size || projectKeys.has(issue.project.key))
+  const { includedIssues: selected, excludedIssues: assigneeExcludedIssues } = partitionAssignees(projectSelected, request.excludedAssigneeIds)
   const previous = filterPeriod(selected, request.previous)
   const current = filterPeriod(selected, request.current)
-  const projectExcludedCount = normalized.issues.length - selected.length
+  const projectExcludedCount = normalized.issues.length - projectSelected.length
   const undatedIssues = selected.filter(issue => !issue.dueDate)
   const includedKeys = new Set([...previous, ...current].map(issue => issue.key))
   const periodExcludedIssues = selected.filter(issue => issue.dueDate && !includedKeys.has(issue.key))
@@ -127,12 +131,12 @@ export function buildWeeklyReport(input: unknown, requestInput: unknown, metadat
   const policy = `집계 기준: Jira 기한(duedate), 시작일·종료일 포함. 마지막 수정일·스프린트·실제 완료일 기준이 아닙니다. 기한은 예정 일정이며 상태·담당자는 조회 시점의 현재 값입니다.\n\n조회 기준 시각: ${formatReportTime(metadata.dataAsOf)} (한국 시간).\n\n기한이 있는 선택 프로젝트 업무 ${datedCount}건 중 전주·금주 양쪽 기간 밖 ${periodExcludedCount}건은 기간 본문에서 제외했습니다. 두 기간 사이의 공백 날짜도 제외 대상입니다. 기간별 이전·이후 건수에는 다른 보고 기간의 업무가 포함될 수 있습니다. 동일한 제목도 이슈 키가 다르면 각각 표시합니다.`
   return weeklyResponseSchema.parse({
     basis: 'dueDate',
-    markdown: `${policy}\n\n${section('전주업무', request.previous, previous, diagnostics.previous)}\n\n${section('금주업무', request.current, current, diagnostics.current)}\n`,
+    markdown: `${policy}${assigneeExcludedIssues.length ? `\n\n담당자 집계 제외 설정으로 선택 프로젝트의 업무 ${assigneeExcludedIssues.length}건을 제외했습니다. 원본 이슈 기록은 변경하지 않았습니다.` : ''}\n\n${section('전주업무', request.previous, previous, diagnostics.previous)}\n\n${section('금주업무', request.current, current, diagnostics.current)}\n`,
     sourceIssueKeys: { previous: previous.map(issue => issue.key), current: current.map(issue => issue.key) },
     periods: { previous: request.previous, current: request.current }, sourceIssues: { previous, current },
     duplicateCount: normalized.duplicateCount + (metadata.duplicateCount ?? 0),
-    excludedCount: projectExcludedCount + periodExcludedCount + undatedIssues.length, projectExcludedCount, periodExcludedCount,
-    diagnostics, periodExcludedIssues, undatedIssues,
+    excludedCount: projectExcludedCount + assigneeExcludedIssues.length + periodExcludedCount + undatedIssues.length, projectExcludedCount, periodExcludedCount,
+    diagnostics, periodExcludedIssues, undatedIssues, assigneeExcludedIssues,
     completionReview: buildCompletionReview(selected, includedKeys, request, metadata.dataAsOf, metadata.completionHistory),
     dataAsOf: metadata.dataAsOf, generatedAt: metadata.generatedAt, mode: 'rules',
   })

@@ -16,6 +16,7 @@ try {
     await page.goto(baseURL)
     await page.waitForURL('**/dashboard')
     await page.getByRole('heading', { name: '대시보드', exact: true }).waitFor()
+    await page.waitForLoadState('networkidle')
     await page.screenshot({ path: `test-results/dashboard-${width}.png`, fullPage: true })
     const routes = [
       ['프로젝트', '/projects'], ['주간 보고서', '/ai-report'],
@@ -39,6 +40,7 @@ try {
       }
       await page.waitForURL(`**${path}`)
       await page.getByRole('heading', { name: label, exact: true }).waitFor()
+      await page.waitForLoadState('networkidle')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px ${path} 가로 넘침`)
     }
     if (width < 1024) {

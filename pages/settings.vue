@@ -1,1 +1,1 @@
-﻿<template><WorkspacePage path="/settings" /></template>
+<template><SettingsWorkspace /></template>

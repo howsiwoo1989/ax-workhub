@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { projectsResponseSchema } from '~/shared/issues'
+import { resolveDefaultProject } from '~/shared/preferences'
 import { weeklyRequestSchema, weeklyResponseSchema, type WeeklyRequest } from '~/shared/reports'
 import { renderWeeklyDocument, exportReportMarkdown, remarksSchema, toMonthSchema, toTableDraftSchema, toTableSchema, toTableValidationMessages, TO_STORAGE_KEY } from '~/shared/to-table'
 useHead({ title: '주간 보고서 · AX WorkHub' })
 const store = useReportStore()
-const { isPrivate, canPersistTemplate } = await useWorkspaceMode()
+const preferences = usePreferences()
+watch(() => preferences.excludedAssigneeIds, ids => {
+  if (ids.length || store.request.excludedAssigneeIds) store.request.excludedAssigneeIds = [...ids]
+}, { immediate: true, deep: true, flush: 'sync' })
+const { isPrivate, canPersistTemplate, source } = await useWorkspaceMode()
 const revision = useState('workspace-revision', () => 0)
 const reportRefreshing = useState('workspace-report-refreshing', () => false)
 const snapshotAt = useState('workspace-snapshot-at', () => '')
@@ -12,13 +17,30 @@ const statusEpoch = useState('workspace-status-epoch', () => 0)
 let activeRequest: AbortController | undefined
 onBeforeUnmount(() => activeRequest?.abort())
 const projects = await useFetch('/api/projects', { transform: value => projectsResponseSchema.parse(value) })
+const showCompletionReview = ref(true)
+const defaultsSnapshot = () => JSON.stringify({ ...store.request, excludedAssigneeIds: undefined })
+const initialRequest = defaultsSnapshot()
+function applyDefaults() {
+  const project = resolveDefaultProject(preferences.values, source.value, preferences.localProject, projects.data.value?.projects ?? [])
+  store.request.projectKeys = project ? [project] : []
+  showCompletionReview.value = preferences.values.showCompletionReview
+  store.defaultsApplied = true
+}
+watch(() => [preferences.loaded, projects.status.value, source.value], () => {
+  if (!preferences.loaded || !source.value || projects.status.value !== 'success') return
+  if (!store.defaultsApplied && !store.report) {
+    if (defaultsSnapshot() === initialRequest) applyDefaults()
+    else store.defaultsApplied = true
+  }
+}, { immediate: true })
+onMounted(() => { showCompletionReview.value = preferences.values.showCompletionReview })
 const busy = ref(false)
 const copyBusy = ref(false)
 const errorMessage = ref('')
 const copyMessage = ref('')
 const completionMessage = ref('')
 function applyCompletions(keys: string[]) {
-  if (busy.value) return
+  if (busy.value || changedConditions.value) return
   try { store.addCompletions(keys); completionMessage.value = '선택한 완료 업무를 본문에 반영했습니다. 기한 집계는 유지됩니다.' }
   catch { completionMessage.value = '완료 업무를 반영하지 못했습니다. 생성 당시 조건과 완료 후보를 확인해 주세요. 기존 초안은 유지됩니다.' }
 }
@@ -88,7 +110,7 @@ const pendingRequest = ref<WeeklyRequest | null>(null)
 const editor = ref<HTMLTextAreaElement>()
 const focusEditor = () => { editor.value?.focus(); editor.value?.select() }
 const periods = [{ key: 'previous', label: '전주업무' }, { key: 'current', label: '금주업무' }] as const
-const changedConditions = computed(() => store.report && store.generatedRequest && JSON.stringify(store.request) !== store.generatedRequest)
+const changedConditions = computed(() => store.report && store.generatedRequest && (JSON.stringify(store.request) !== store.generatedRequest || Boolean(isPrivate.value && snapshotAt.value !== store.report.dataAsOf)))
 async function generate(request: WeeklyRequest) {
   if (busy.value || reportRefreshing.value) return
   busy.value = true
@@ -151,6 +173,8 @@ async function copyMarkdown() {
     <details class="data-panel"><summary>반복 사용할 TO 기본 양식</summary><p>{{ canPersistTemplate ? '저장 버튼을 누른 TO 기본 양식만 이 브라우저에 저장합니다. Jira 연결·해제·재조회와 관계없이 유지됩니다. 인증정보는 입력하지 마세요.' : '모드를 확인하지 못해 저장이 제한됩니다. 입력값은 유지합니다.' }} 보고서에서는 월 기준 공통 표 한 개로 사용합니다.</p><ToTableEditor v-model="store.template" label="기본 양식" :disabled="busy" /><UButton type="button" :disabled="busy || !templateValid" @click="saveTemplate">{{ canPersistTemplate ? '기본 양식 저장' : '기본 양식 적용' }}</UButton></details>
     <p role="status" aria-live="polite">{{ templateMessage }}</p>
     <form class="data-panel report-form" :aria-busy="busy" @submit.prevent="requestGeneration">
+      <p class="source-note">담당자 집계 제외 설정: {{ preferences.excludedAssigneeIds.length }}명 · <NuxtLink to="/settings">설정에서 변경·해제</NuxtLink>. 변경된 제외 조건은 다시 생성할 때 본문·근거·완료 후보에 반영합니다.</p>
+      <UButton type="button" color="neutral" variant="outline" :disabled="busy || !preferences.loaded || !source || projects.status.value !== 'success'" @click="applyDefaults">저장한 기본 설정 적용</UButton>
       <div class="report-periods"><fieldset v-for="period in periods" :key="period.key" :disabled="busy"><legend>{{ period.label }}</legend><div class="report-date-row"><label :for="`${period.key}-start`">시작일<input :id="`${period.key}-start`" v-model="store.request[period.key].startDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label><label :for="`${period.key}-end`">종료일<input :id="`${period.key}-end`" v-model="store.request[period.key].endDate" type="date" required :aria-invalid="!validation.success" aria-describedby="report-validation"></label></div></fieldset></div>
       <fieldset class="report-projects" :disabled="busy || projects.status.value === 'pending'"><legend>프로젝트 <small>선택하지 않으면 전체</small></legend><label v-for="project in projects.data.value?.projects ?? []" :key="project.key"><input v-model="store.request.projectKeys" type="checkbox" :value="project.key">{{ project.name }}</label></fieldset>
       <p v-if="projects.status.value === 'pending'" role="status">프로젝트를 불러오는 중입니다.</p>
@@ -164,10 +188,13 @@ async function copyMarkdown() {
     </form>
     <template v-if="store.report">
       <p v-if="changedConditions" class="report-policy" role="status">선택 조건이 생성 당시와 다릅니다. 아래 결과와 근거는 생성 당시 조건을 기준으로 합니다.</p>
-      <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">{{ isPrivate ? 'Jira 조회' : 'Mock' }} 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 기한이 기간 밖 {{ store.report.periodExcludedCount }}건 · 기한 미지정 숨김 {{ store.report.undatedIssues?.length ?? 0 }}건 (기간 본문 미포함 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
+      <p v-if="store.report && isPrivate && snapshotAt !== store.report.dataAsOf" class="report-policy" role="status">Jira 조회 기준이 변경됐거나 최신 조회가 확인되지 않았습니다. 기존 편집은 유지되며 보고서를 다시 생성해야 최신 근거를 반영합니다.</p>
+      <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">{{ isPrivate ? 'Jira 조회' : 'Mock' }} 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 담당자 설정 제외 {{ store.report.assigneeExcludedIssues.length }}건 · 기한이 기간 밖 {{ store.report.periodExcludedCount }}건 · 기한 미지정 숨김 {{ store.report.undatedIssues?.length ?? 0 }}건 (기간 본문 미포함 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
       <ReportPeriodDiagnostics v-if="store.report.basis === 'dueDate'" :report="store.report" />
       <p v-else role="status">기한 기준·새 양식을 적용하려면 보고서를 다시 생성하세요. 현재 편집한 초안은 유지됩니다.</p>
-      <ReportCompletionReview :report="store.report" :busy="busy" :stale="Boolean(changedConditions)" :applied-keys="store.completionAdditions" :message="completionMessage" @apply="applyCompletions" />
+      <UButton type="button" color="neutral" variant="outline" :aria-expanded="showCompletionReview" aria-controls="completion-review-region" @click="() => { showCompletionReview = !showCompletionReview }">완료 업무 후보 검토 {{ showCompletionReview ? '숨기기' : '표시' }}</UButton>
+      <div id="completion-review-region" v-show="showCompletionReview"><ReportCompletionReview :report="store.report" :busy="busy" :stale="Boolean(changedConditions)" :applied-keys="store.completionAdditions" :message="completionMessage" @apply="applyCompletions" /></div>
+      <AssigneeExclusionNotice :issues="store.report.assigneeExcludedIssues" scope="생성 당시 선택 프로젝트·전체 기간" />
       <section class="data-panel"><h2>월 기준 공통 TO 표</h2><p>보고서 상단에 한 번 표시합니다. 기준 월은 TO 표에만 적용되며 전주·금주 업무 조회 기간은 바꾸지 않습니다. 월별 이력은 저장하지 않습니다.</p><label class="report-month">TO 기준 월<input id="to-month" v-model="store.month" type="month" required :disabled="busy" :aria-invalid="!toMonthSchema.safeParse(store.month).success" :aria-describedby="!toMonthSchema.safeParse(store.month).success ? 'to-month-error' : undefined"></label><p v-if="!toMonthSchema.safeParse(store.month).success" id="to-month-error" role="alert">TO 기준 월을 선택하세요.</p><ToTableEditor v-model="store.table" label="공통 TO" :disabled="busy" /></section>
       <div class="report-actions"><UButton :disabled="busy || copyBusy || !documentValid" @click="copyReport(true)">서식 복사</UButton><UButton color="neutral" variant="outline" :disabled="busy || copyBusy || !documentValid" @click="copyReport(false)">일반 텍스트 복사</UButton></div>
       <textarea v-if="fallbackText" ref="fallbackEditor" v-model="fallbackText" aria-label="직접 복사용 텍스트" readonly class="copy-fallback" />

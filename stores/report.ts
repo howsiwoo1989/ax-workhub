@@ -4,6 +4,7 @@ import { appendCompletionCandidates } from '~/shared/completion-additions'
 
 export const useReportStore = defineStore('report', () => {
   const request = ref(defaultWeeklyPeriods())
+  const defaultsApplied = ref(false)
   const report = ref<WeeklyReport | null>(null)
   const markdown = ref('')
   const generatedRequest = ref('')
@@ -26,6 +27,7 @@ export const useReportStore = defineStore('report', () => {
     generatedRequest.value = JSON.stringify(request)
   }
   function clearPrivateData() {
+    defaultsApplied.value = false
     completionAdditions.value = []
     request.value = defaultWeeklyPeriods(); report.value = null; markdown.value = ''; generatedRequest.value = ''
     // 사용자가 저장·편집한 기본 양식은 Jira 연결 수명과 분리합니다.
@@ -37,5 +39,5 @@ export const useReportStore = defineStore('report', () => {
     markdown.value = result.markdown
     completionAdditions.value = result.appliedKeys
   }
-  return { template, templateLoaded, table, month, remarks, request, report, markdown, generatedRequest, completionAdditions, dirty, accept, clearPrivateData, addCompletions }
+  return { defaultsApplied, template, templateLoaded, table, month, remarks, request, report, markdown, generatedRequest, completionAdditions, dirty, accept, clearPrivateData, addCompletions }
 })

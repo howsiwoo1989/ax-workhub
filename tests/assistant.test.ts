@@ -15,7 +15,7 @@ test('점검 대상은 미지정 또는 미분류이며 원본은 보존한다',
 test('프로젝트별 요약과 빈 프로젝트', () => {
   const request = { scope: 'all', template: 'summary', project: 'HUB', tone: 'direct', memo: '' } as const
   assert.match(createAssistantDraft(issues, request).draft, /전체 13건 · 예정 4건 · 진행 중 3건 · 완료 4건/)
-  assert.deepEqual(createAssistantDraft([], { ...request, project: 'LAB' }), { evidence: [], draft: '' })
+  assert.deepEqual(createAssistantDraft([], { ...request, project: 'LAB' }), { evidence: [], excludedIssues: [], draft: '' })
 })
 test('팔로업은 예정·진행만 포함하고 지연 및 메모를 사실로 추정하지 않는다', () => {
   const result = createAssistantDraft(issues, { scope: 'all', template: 'followup', project: '', tone: 'direct', memo: '확인 요청' })
@@ -66,7 +66,7 @@ test('팔로업 분류보다 기간·프로젝트·상태 필터가 먼저 적�
     const result = createAssistantDraft(data, request, now)
     assert.deepEqual(result.evidence.map(issue => issue.key), ['T-1', 'T-4'])
     assert.doesNotMatch(result.draft, /T-2|T-3/)
-    assert.deepEqual(createAssistantDraft(data, { ...request, project: 'ABSENT' }, now), { evidence: [], draft: '' })
+    assert.deepEqual(createAssistantDraft(data, { ...request, project: 'ABSENT' }, now), { evidence: [], excludedIssues: [], draft: '' })
   }
 })
 test('기본 주간 범위는 한국 시간 전주 시작부터 금주 종료까지 수정일 기준이다', () => {
@@ -78,7 +78,7 @@ test('기본 주간 범위는 한국 시간 전주 시작부터 금주 종료까
   assert.match(result.draft, /경계1/)
   assert.doesNotMatch(result.draft, /경계0|경계3/)
   assert.equal(createAssistantDraft(data, { ...weeklyRequest, scope: 'all' }, now).evidence.length, 4)
-  assert.deepEqual(createAssistantDraft([data[0]!], weeklyRequest, now), { evidence: [], draft: '' })
+  assert.deepEqual(createAssistantDraft([data[0]!], weeklyRequest, now), { evidence: [], excludedIssues: [], draft: '' })
 })
 test('기간과 프로젝트·상태 조건을 함께 적용하고 잘못된 scope를 거부한다', () => {
   const data = issues.map(issue => ({ ...issue, updatedAt: now.toISOString() }))

@@ -1,1 +1,1 @@
-﻿<template><WorkspacePage path="/resource" /></template>
+<template><ResourceWorkspace /></template>
