@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { issueSchema, normalizeIssues, formatIssueStatus, formatDiscipline, disciplineMappingNotes, type Issue } from './issues'
+import { buildCompletionReview, completionReviewSchema, unavailableCompletionReview } from './completion-history'
 
 const dateSchema = z.iso.date({ error: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' })
 const periodSchema = z.object({ startDate: dateSchema, endDate: dateSchema }).strict()
@@ -30,6 +31,7 @@ export const weeklyResponseSchema = z.object({
   }),
   periodExcludedIssues: z.array(issueSchema),
   undatedIssues: z.array(issueSchema),
+  completionReview: completionReviewSchema.default(unavailableCompletionReview),
   dataAsOf: z.iso.datetime(), generatedAt: z.iso.datetime(), mode: z.literal('rules'),
 })
 export type WeeklyReport = z.infer<typeof weeklyResponseSchema>
@@ -101,7 +103,7 @@ function section(title: string, period: WeeklyRequest['current'], issues: Issue[
   const snapshotNote = diagnostic.snapshotBeforeStart ? '\n\n조회 기준 시각 이후의 기간입니다. 이미 등록된 기한으로 분류하며, 이후 기한 변경은 전체 재조회 후 반영됩니다.' : ''
   return `## ${title} (${period.startDate} ~ ${period.endDate})\n\n${issues.length ? groupedLines(issues) : '해당 기간 업무 없음 (기한 기준)'}${emptyNote}${snapshotNote}`
 }
-export function buildWeeklyReport(input: unknown, requestInput: unknown, metadata: { dataAsOf: string; generatedAt: string; duplicateCount?: number }): WeeklyReport {
+export function buildWeeklyReport(input: unknown, requestInput: unknown, metadata: { dataAsOf: string; generatedAt: string; duplicateCount?: number; completionHistory?: unknown }): WeeklyReport {
   const request = weeklyRequestSchema.parse(requestInput)
   // 중복 제거를 기간 필터보다 먼저 수행해야 오래된 스냅샷이 다시 포함되지 않습니다.
   const normalized = normalizeIssues(input)
@@ -131,6 +133,7 @@ export function buildWeeklyReport(input: unknown, requestInput: unknown, metadat
     duplicateCount: normalized.duplicateCount + (metadata.duplicateCount ?? 0),
     excludedCount: projectExcludedCount + periodExcludedCount + undatedIssues.length, projectExcludedCount, periodExcludedCount,
     diagnostics, periodExcludedIssues, undatedIssues,
+    completionReview: buildCompletionReview(selected, includedKeys, request, metadata.dataAsOf, metadata.completionHistory),
     dataAsOf: metadata.dataAsOf, generatedAt: metadata.generatedAt, mode: 'rules',
   })
 }

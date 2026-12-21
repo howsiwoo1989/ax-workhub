@@ -17,7 +17,8 @@ export const mockIssues = [
   { key: 'HUB-1', project: mockProjects[0], summary: '공통 메뉴 구성', status: 'done', sourceStatus: '완료', assignee: owners[0], discipline: 'FE', dueDate: '2026-12-14', updatedAt: '2026-12-14T00:00:00+09:00' },
   { key: 'HUB-2', project: mockProjects[0], summary: '업무 조회 API 구현', status: 'in_progress', sourceStatus: '진행', assignee: owners[1], discipline: 'BE', dueDate: '2026-12-15', updatedAt: '2026-12-15T10:00:00+09:00' },
   { key: 'HUB-3', project: mockProjects[0], summary: '보고서 데이터 계약 검토', status: 'todo', sourceStatus: '예정', assignee: null, discipline: 'FE_BE', dueDate: '2026-12-15', updatedAt: '2026-12-16T09:00:00+09:00' },
-  { key: 'WEB-1', project: mockProjects[1], summary: '검색 화면 개선', status: 'done', sourceStatus: '완료', assignee: null, discipline: 'FE', dueDate: '2026-12-10', updatedAt: '2026-12-10T15:00:00+09:00' },
+  // 기한(12/10) 뒤에 완료한 합성 이력(12/15)과 일치하도록 마지막 수정 시각을 설정합니다.
+  { key: 'WEB-1', project: mockProjects[1], summary: '검색 화면 개선', status: 'done', sourceStatus: '완료', assignee: null, discipline: 'FE', dueDate: '2026-12-10', updatedAt: '2026-12-15T15:00:00+09:00' },
   { key: 'WEB-2', project: mockProjects[1], summary: '상태 매핑 확인', status: 'unknown', sourceStatus: '검토 대기', assignee: null, discipline: null, dueDate: '2026-12-16', updatedAt: '2026-12-16T10:00:00+09:00' },
   { key: 'WEB-3', project: mockProjects[1], summary: '조회 응답 속도 점검', status: 'in_progress', sourceStatus: '진행', assignee: owners[3], discipline: 'BE', dueDate: '2026-12-16', updatedAt: '2026-12-16T11:00:00+09:00' },
   { key: 'HUB-4', project: mockProjects[0], summary: '기획안의 업무 상세 진입 조건 확인', status: 'todo', sourceStatus: '예정', assignee: owners[5], discipline: null, dueDate: '2026-12-15', updatedAt: '2026-12-15T14:00:00+09:00' },

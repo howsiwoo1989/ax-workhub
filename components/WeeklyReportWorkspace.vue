@@ -16,6 +16,12 @@ const busy = ref(false)
 const copyBusy = ref(false)
 const errorMessage = ref('')
 const copyMessage = ref('')
+const completionMessage = ref('')
+function applyCompletions(keys: string[]) {
+  if (busy.value) return
+  try { store.addCompletions(keys); completionMessage.value = '선택한 완료 업무를 본문에 반영했습니다. 기한 집계는 유지됩니다.' }
+  catch { completionMessage.value = '완료 업무를 반영하지 못했습니다. 생성 당시 조건과 완료 후보를 확인해 주세요. 기존 초안은 유지됩니다.' }
+}
 const validation = computed(() => weeklyRequestSchema.safeParse(store.request))
 const validationMessages = computed(() => validation.value.success ? [] : [...new Set(validation.value.error.issues.map(issue => issue.message))])
 const documentValid = computed(() => toTableSchema.safeParse(store.table).success && toMonthSchema.safeParse(store.month).success && remarksSchema.safeParse(store.remarks).success)
@@ -96,6 +102,7 @@ async function generate(request: WeeklyRequest) {
     const result = weeklyResponseSchema.parse(response)
     if (isPrivate.value) snapshotAt.value = result.dataAsOf
     store.accept(result, request)
+    completionMessage.value = ''
     if (isPrivate.value) await refreshNuxtData().catch(() => {})
   } catch {
     if (startedAtRevision !== revision.value) return
@@ -160,6 +167,7 @@ async function copyMarkdown() {
       <section class="data-panel report-evidence" aria-labelledby="report-evidence-title"><h2 id="report-evidence-title">생성 근거</h2><p class="source-note">{{ isPrivate ? 'Jira 조회' : 'Mock' }} 기준: {{ store.report.dataAsOf }} · 생성: {{ store.report.generatedAt }} · 규칙 기반 생성, AI 호출 없음</p><p>전체 입력 중복 {{ store.report.duplicateCount }}건 제거 · 프로젝트 제외 {{ store.report.projectExcludedCount }}건 · 기한이 기간 밖 {{ store.report.periodExcludedCount }}건 · 기한 미지정 숨김 {{ store.report.undatedIssues?.length ?? 0 }}건 (기간 본문 미포함 {{ store.report.excludedCount }}건)</p><div class="report-periods"><div v-for="period in periods" :key="period.key"><h3>{{ period.label }} ({{ store.report.periods[period.key].startDate }} ~ {{ store.report.periods[period.key].endDate }})</h3><p :data-testid="`source-${period.key}`">{{ store.report.sourceIssueKeys[period.key].join(', ') || '해당 기간 업무 없음' }}</p></div></div><p class="source-note">중복은 전체 입력에서 먼저 제거합니다. 제외 건수는 중복 제거 후 계산하며, 근거는 편집 내용에 맞춰 자동 변경되지 않습니다.</p></section>
       <ReportPeriodDiagnostics v-if="store.report.basis === 'dueDate'" :report="store.report" />
       <p v-else role="status">기한 기준·새 양식을 적용하려면 보고서를 다시 생성하세요. 현재 편집한 초안은 유지됩니다.</p>
+      <ReportCompletionReview :report="store.report" :busy="busy" :stale="Boolean(changedConditions)" :applied-keys="store.completionAdditions" :message="completionMessage" @apply="applyCompletions" />
       <section class="data-panel"><h2>월 기준 공통 TO 표</h2><p>보고서 상단에 한 번 표시합니다. 기준 월은 TO 표에만 적용되며 전주·금주 업무 조회 기간은 바꾸지 않습니다. 월별 이력은 저장하지 않습니다.</p><label class="report-month">TO 기준 월<input id="to-month" v-model="store.month" type="month" required :disabled="busy" :aria-invalid="!toMonthSchema.safeParse(store.month).success" :aria-describedby="!toMonthSchema.safeParse(store.month).success ? 'to-month-error' : undefined"></label><p v-if="!toMonthSchema.safeParse(store.month).success" id="to-month-error" role="alert">TO 기준 월을 선택하세요.</p><ToTableEditor v-model="store.table" label="공통 TO" :disabled="busy" /></section>
       <div class="report-actions"><UButton :disabled="busy || copyBusy || !documentValid" @click="copyReport(true)">서식 복사</UButton><UButton color="neutral" variant="outline" :disabled="busy || copyBusy || !documentValid" @click="copyReport(false)">일반 텍스트 복사</UButton></div>
       <textarea v-if="fallbackText" ref="fallbackEditor" v-model="fallbackText" aria-label="직접 복사용 텍스트" readonly class="copy-fallback" />

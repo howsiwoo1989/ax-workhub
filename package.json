@@ -28,7 +28,8 @@
     "test:labels": "node scripts/check-labels.mjs",
     "test:due": "node scripts/check-due-report.mjs",
     "test:report-review": "node scripts/check-report-review.mjs",
-    "test:fresh-report": "node scripts/check-fresh-report.mjs"
+    "test:fresh-report": "node scripts/check-fresh-report.mjs",
+    "test:completion-review": "node scripts/check-completion-review.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.0",

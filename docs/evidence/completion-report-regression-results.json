@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-21T03:38:53.386Z",
+  "completedAt": "2026-12-21T03:39:02.138Z",
+  "widths": [
+    {
+      "width": 375,
+      "status": "passed"
+    },
+    {
+      "width": 1440,
+      "status": "passed"
+    }
+  ],
+  "limits": [
+    "합성 데이터·Mock 개발 서버·Chromium",
+    "실제 Jira 누락 대조·사용자 직접 인수·타 도구 정확도 비교 미실행"
+  ]
+}

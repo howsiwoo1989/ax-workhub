@@ -26,6 +26,7 @@ test('보고서 생성은 기존 스냅샷 대신 전체 페이지를 새로 조
   assert.match(report.markdown, /최신 첫 페이지/)
   assert.match(report.markdown, /최신 둘째 페이지/)
   assert.equal(report.dataAsOf, session.snapshot?.dataAsOf)
+  assert.equal(report.completionReview.state, 'unavailable')
   assert.notEqual(report.dataAsOf, '2000-01-01T00:00:00Z')
   assert.equal(session.busy, false)
 })

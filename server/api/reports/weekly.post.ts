@@ -7,6 +7,7 @@ import { JIRA_PROJECT, safeJiraValidation } from '../../../shared/private-jira'
 import { PrivateJiraError, privateJiraMessages } from '../../../shared/private-jira-errors'
 import { isError } from 'h3'
 import { z } from 'zod'
+import { mockCompletionHistory } from '../../data/completion-history'
 
 export default defineEventHandler(async event => {
   let body: unknown
@@ -31,7 +32,7 @@ export default defineEventHandler(async event => {
   const workspace = requestWorkspace(event)
   if (parsed.data.projectKeys?.some(key => !workspace.projects.some(project => project.key === key))) throw createError({ statusCode: 400, message: '존재하지 않는 프로젝트입니다.', data: { code: 'INVALID_PROJECT', message: '등록된 프로젝트를 선택해 주세요.' } })
   try {
-    return buildWeeklyReport(workspace.issues, parsed.data, { dataAsOf: workspace.dataAsOf, generatedAt: new Date().toISOString(), duplicateCount: workspace.duplicateCount })
+    return buildWeeklyReport(workspace.issues, parsed.data, { dataAsOf: workspace.dataAsOf, generatedAt: new Date().toISOString(), duplicateCount: workspace.duplicateCount, completionHistory: mockCompletionHistory(workspace.issues, workspace.dataAsOf) })
   } catch {
     throw createError({ statusCode: 500, message: '보고서를 생성할 수 없습니다.', data: { code: 'REPORT_FAILED', message: '보고서를 생성할 수 없습니다. 잠시 후 다시 시도해 주세요.' } })
   }
