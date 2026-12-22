@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-22T06:08:15.244Z",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "mode": "snapshot-preview",
+  "widths": [
+    375,
+    1440
+  ],
+  "examples": 5,
+  "keyboard": "통과",
+  "errors": 0,
+  "limits": [
+    "Chromium 자동 검증",
+    "사용자 직접 수행·실제 조직 데이터 검증 아님"
+  ]
+}

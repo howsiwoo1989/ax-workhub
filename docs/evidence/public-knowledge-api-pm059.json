@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-22T06:08:03.578Z",
+  "expectedCommit": "e1e2f3332ba1588508f0420f6260a5c3909d0e0b",
+  "baseURL": "https://ax-workhub-tau.vercel.app",
+  "status": "passed",
+  "scenarios": [
+    {
+      "id": "search-login",
+      "tool": "search_knowledge",
+      "mode": "snapshot-preview",
+      "exactResponseMatch": true
+    },
+    {
+      "id": "impact-feature",
+      "tool": "analyze_impact",
+      "mode": "snapshot-preview",
+      "exactResponseMatch": true
+    },
+    {
+      "id": "impact-spec",
+      "tool": "analyze_impact",
+      "mode": "snapshot-preview",
+      "exactResponseMatch": true
+    },
+    {
+      "id": "coverage-all",
+      "tool": "find_coverage_gaps",
+      "mode": "snapshot-preview",
+      "exactResponseMatch": true
+    },
+    {
+      "id": "trace-tc",
+      "tool": "get_traceability",
+      "mode": "snapshot-preview",
+      "exactResponseMatch": true
+    }
+  ],
+  "rejected": [
+    {
+      "tool": "analyze_impact",
+      "code": "UNSUPPORTED_SCENARIO"
+    },
+    {
+      "tool": "search_knowledge",
+      "code": "UNSUPPORTED_SCENARIO"
+    },
+    {
+      "tool": "find_coverage_gaps",
+      "code": "UNSUPPORTED_SCENARIO"
+    },
+    {
+      "tool": "delete_node",
+      "code": "INVALID_ARGUMENT"
+    },
+    {
+      "tool": "search_knowledge",
+      "code": "INVALID_ARGUMENT"
+    }
+  ],
+  "privateRoutes": [
+    {
+      "path": "/private-jira",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/status",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/connect",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/issues",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/callback",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "path": "/api/private-jira/disconnect",
+      "method": "POST",
+      "status": 404
+    }
+  ],
+  "limits": [
+    "공개 합성 스냅샷 자동 검증",
+    "실제 조직 데이터·사용자 직접 절차 검증 아님"
+  ]
+}

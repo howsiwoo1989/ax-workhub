@@ -241,3 +241,16 @@ npm run test:deployment
 공개는 synthetic-v2.0(36노드·48관계)의 사전 생성 응답, 로컬 개발 설정 환경은 SDK stdio이다. Vercel의 엔트리 유무와 관계없이 실제 MCP 프로세스 실행·외부 호출은 허용하지 않는다. 원본 ok/data/meta·지원 입력 한정·출처 배지를 유지한다. 사용자 직접 검수 수행 여부와 공개 자동 검증을 구분한다.
 
 최종 검증·기능 커밋·Vercel 완료 및 공개 URL 결과는 아래 후속 기록에 추가한다.
+
+
+### PM-059 배포 완료·공개 검증
+
+- 기능 커밋: `e1e2f3332ba1588508f0420f6260a5c3909d0e0b`. 승인 범위 24개 파일을 main에 일반 push했다. 동일 SHA의 Vercel 체크가 pending에서 success(Deployment has completed)로 전환됐다. [Vercel 배포](https://vercel.com/howsiwoo/ax-workhub/22gDAVwtLWpWXwq79T13Uk8viiBt), [Git 배포 근거](evidence/git-deployment-pm059-results.json).
+- 공개 체험 URL: https://ax-workhub-tau.vercel.app/knowledge-mcp. 로그인 없이 대표 예시 5개를 한 번씩 눌러 체험할 수 있다. 공개 모드 배지와 snapshot-preview 응답을 확인했다.
+- 사전 최종 검증: npm run check 통과, npm test 141/141 통과, NITRO_PRESET=vercel 프로덕션 빌드 통과. 인덱스 인증정보 패턴·환경파일 실제 값 유출 검사 0건, Vercel 산출물의 코드/JSON/HTML/CSS/소스맵 1,224개에서 로컬 작업/사용자 경로 0건, git diff --cached --check 통과. 기존 Zod PURE 주석 경고는 남는다.
+- 공개 API: 대표 응답 5개가 원본 사전 생성 JSON과 전체 깊은 동등 비교 통과. 임의 입력·옵션은 UNSUPPORTED_SCENARIO, 허용되지 않은 Tool·추가 실행 필드는 INVALID_ARGUMENT다. Cache-Control no-store와 nosniff, source=mock 및 비공개 Jira 6개 경로의 404를 확인했다. [공개 API 근거](evidence/public-knowledge-api-pm059.json).
+- 공개 Chromium 375px·1440px: 대표 예시마다 요청 1회, 키보드 실행, 배지, 원문 근거·JSON, 임의 ID 거절, 요청 중 잠금·통신 실패 안내·가로 넘침 없음·페이지/hydration 오류 0건. [공개 UI 근거](evidence/public-knowledge-ui-pm059.json).
+- 기존 공개 회귀: 주요 화면/API, Mock 22건, 보고서 생성·서식 복사·TO 기본값 명시 저장과 새로고침 복원·생성 보고서 자동 저장 없음·원본 불변을 두 너비에서 확인했다. [기존 기능 회귀 근거](evidence/deployment-pm059-results.json).
+- 한계: Codex 공개 자동 검증이며 사용자 직접 절차·실기기·스크린리더·실제 조직 데이터·운영 효과를 새로 확인한 것으로 확대하지 않는다. Windows node-server 직접 실행의 기존 Nitro/Icon 초기화 제약은 남으며 Vercel 공개 배포 성공으로 해당 로컬 제약을 해결했다고 주장하지 않는다.
+
+근거 문서 후속 커밋도 기존 Git 자동 배포의 같은 SHA 완료와 공개 URL을 확인하며 마지막 SHA는 최종 보고에 제공한다. 기존 미추적 Teams 배포 근거는 이번 커밋에서 제외해 보존했다. 저장소 가시성·사내 연동 정책은 변경하지 않았다.
