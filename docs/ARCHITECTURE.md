@@ -121,3 +121,23 @@ PM-040의 Google Workspace 톤은 assets/css/main.css의 CSS 변수로 관리합
 샘플 TO는 Mock 모드 확인 및 모든 행의 빈 입력 조건을 노출·실행 양쪽에서 검사합니다. 제목을 보존하고 가상 행을 Zod 검증 후 메모리에 채웁니다. 자동 저장·자동 생성 없이 기존 검증을 유지합니다.
 
 v3 합성 평가 결과는 METRICS 12절을 따릅니다. 예비 의미 판단과 PM 검수는 별개이며 서비스는 평가 모듈·키 로더와 연결하지 않습니다. 오프라인 평가는 별도 CLI 실행 경계이며 실행 시 외부 API 통신은 발생합니다.
+
+
+## 로컬 전용 Teams 채널 전송 (PM-057)
+
+`/ai-assistant` 초안 검토·확정 → 전송 확인 → `POST /api/teams/send` → Zod 경계 검증 → 로컬 전용 정책 → Adaptive Card POST 순서입니다. 공개·production·CI·URL 미설정은 외부 호출 없이 Mock 결과를 반환합니다. 활성화된 로컬 경로는 기존 private-jira-guard의 로컬 출처 검사와 동일한 127.0.0.1 개발 서버를 사용합니다. `npm run dev`가 Git 제외된 .env.local을 읽으므로 URL 설정 후 서버를 재시작합니다. `.env.example`에는 빈 키만 둡니다. Mock 이슈 모드라도 로컬 URL이 설정되어 있으면 확인 후 실제 전송하므로 대상 채널을 반드시 확인합니다.
+
+`shared/teams.ts`가 요청·결과 계약, `server/utils/teams.ts`가 환경 정책·payload·응답 분류, `server/api/teams/send.post.ts`가 HTTP 경계와 출처 검사를 담당합니다. 서버 설정의 목적지는 UI에서 변경할 수 없고 채널 전용입니다. 1:1·그룹 채팅은 Graph API 범위로 보류합니다. 서버는 본문·URL·응답 원문을 기록하지 않고 화면 결과만 일시 유지합니다. 사내 보안 정책상 공개 데모에 실전송을 포함하지 않습니다.
+
+실제 흐름은 Adaptive Card attachments 형식과 인증 조건을 맞춰야 합니다. URL만 호출하는 방식이므로 조직/특정 사용자 인증을 요구하는 흐름은 지원하지 않습니다. 조직 정책을 임의로 완화하지 않습니다. 202를 포함한 2xx는 접수이며 흐름 실행 기록과 실제 채널에서 최종 게시를 확인합니다. 10초 제한, 리다이렉트 금지, 자동 재시도 없음으로 중복·비밀 URL 유출 위험을 줄입니다.
+
+공식 계약 근거: [Microsoft Workflows 웹훅·Adaptive Card 문서](https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook). 현재 사용자 실연동 검증 완료 상태는 아래 최종 정책을 따르며 합성 fetch 테스트와 구분합니다. 최신 검증·인수 상태는 ACCEPTANCE PM-057, 직접 절차는 UAT_REPORT PM-057을 따릅니다.
+
+
+### 최종 정책 — 특정 사용자 인증 유지·URL 단독 웹후크 검증 종료
+
+구현 완료 범위는 로컬 전용 Nitro 서버 API `server/api/teams/send.post.ts`, `/ai-assistant`의 초안 확정 후 전송 확인 UI, 서버 환경 정책과 Adaptive Card payload·응답 처리입니다. URL 미설정·Vercel 공개 데모·production·CI에서는 Mock 폴백하고 외부 네트워크 요청을 보내지 않습니다. 기존 코드는 유지하며 이번 작업은 문서 정리입니다.
+
+사용자가 실제 사내 Workflows 흐름의 “내 테넌트의 특정 사용자” 인증 정책 유지와 로컬 실연동 검증 완료를 확인했습니다. 환경변수 로딩·Power Platform 엔드포인트 도달은 확인됐지만, OAuth가 없는 URL 단독 요청은 인증 경계에서 거절됐습니다. 실제 오류와 증거는 DECISIONS D032 최종 사용자 확인 및 앞선 진단 기록을 기준으로 합니다. 채널 게시 성공으로 표기하지 않습니다.
+
+보안 정책을 낮춰 URL 호출을 허용하는 방식은 채택하지 않고 URL 단독 웹후크 방식의 검증을 종료합니다. OAuth(Entra ID) 인증·토큰 관리 및 1:1/그룹 채팅(Graph API)은 후속 범위로 보류합니다. 실전송을 재개하려면 별도 범위 승인과 인증 설계·검증이 필요합니다. 실제 사내 채널명·웹훅 URL·이메일·메시지 원문은 공개 문서에 기록하지 않습니다.

@@ -22,7 +22,7 @@ export function assistantPeriod(now = new Date()) {
   return { startDate: periods.previous.startDate, endDate: periods.current.endDate }
 }
 function issueLine(issue: Issue) {
-  return issue.key + ' · ' + issue.summary + ' / 상태: ' + statusLabels[issue.status] + ' / 담당자: ' + (issue.assignee?.displayName ?? '미지정') + ' / 직무: ' + formatDiscipline(issue.discipline)
+  return issue.key + ' · ' + issue.summary + ' / 상태: ' + statusLabels[issue.status] + ' / 담당자: ' + (issue.assignee?.displayName ?? '미지정') + (issue.discipline ? ' / 직무: ' + formatDiscipline(issue.discipline) : '')
 }
 function followupLines(issues: Issue[], groupBy: AssistantRequest['groupBy']) {
   const groups = new Map<string | null, { label: string; issues: Issue[] }>()

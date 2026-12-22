@@ -225,3 +225,10 @@ npm run test:deployment
 - 배포: 동일 SHA의 Vercel success(Deployment has completed)를 확인했습니다. [Vercel 배포](https://vercel.com/howsiwoo/ax-workhub/GXxmSXsSfa6HGFE5czZMkD9cpi37). 기존 Git 자동 배포이며 별도 배포 생성 API를 사용하지 않았습니다.
 - 공개 URL: https://ax-workhub-tau.vercel.app. source=mock·합성 완료 후보·자동 반영 없음·로컬 전용 6개 경로 404, Chromium의 설정 제외 목록 저장/새로고침 복원/삭제와 보고서 제외를 확인했습니다. [원격/배포 자동 원본](evidence/public-cleanup-remote-results.json).
 - 한계: 타입·126개 단위·Vercel preset 로컬 빌드는 직전 로컬 정리에서 완료한 기록이며 이번 원격 반영에서 재실행하지 않았습니다. 실제 Jira 조회·Public 전환·GitHub 내부 캐시/PR 정리는 실행하지 않았습니다. 후속 기록 커밋은 일반 fast-forward로 반영하고 그 SHA의 Vercel 완료 및 공개 URL도 확인합니다.
+
+
+## PM-057 — Teams 로컬 전송 경계·인증 차단 판단 기록 릴리스
+
+사용자 “커밋, 푸시 해줘” 승인으로 로컬 전용 Teams 서버 API·확인 UI·Mock 폴백·합성 검증·공개 판단 기록과 Assistant 직무 미분류 문구 생략을 반영합니다. 특정 사용자 인증 정책 유지와 URL 단독 방식 종료 결정은 D032를 따릅니다. OAuth/Graph는 추가하지 않습니다.
+
+최종 개발 검증은 AC-048의 전체 131개 테스트·타입 검사·프로덕션 빌드 통과 및 비밀정보 점검을 사용합니다. 이번 커밋 준비에서는 코드 변경이 없어 재실행하지 않았습니다. fetch 후 main과 origin/main 0/0을 확인했습니다. 환경파일·개인 면접 문서·로그·캐시는 제외합니다. 원격 push·동일 SHA 배포 상태·공개 URL 확인 결과는 후속 근거로 기록합니다.
