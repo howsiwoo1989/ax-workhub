@@ -62,6 +62,12 @@ npm run dev:mock
 
 자세한 경계는 [로컬 연동 설계](docs/JIRA_PRIVATE_INTEGRATION.md)를 따릅니다. 이 저장소에는 조직별 주소·프로젝트·명단을 등록하지 않습니다.
 
+## 로컬 지식 MCP 체험
+
+별도 enterprise-knowledge-mcp의 합성 지식을 `/knowledge-mcp`에서 검색·영향 분석·누락/차단 조회·근거 추적으로 확인할 수 있습니다. ax-workhub의 Git 제외된 .env.local에 `KNOWLEDGE_MCP_ENTRY`를 빌드된 server.js의 절대 경로로 설정하고 `npm run dev:mock`을 실행하세요. Jira 연결 없이 사용할 수 있습니다. .env.example은 빈 키만 제공합니다.
+
+설정이 없거나 프로덕션·Vercel·CI이면 프로세스를 실행하지 않고 “공개 데모: 동일 스냅샷 미리보기”로 사전 생성된 대표 응답을 제공합니다. 경로·명령·URL을 사용자 입력으로 받지 않으며 4개 읽기 Tool·입출력 검증·동일 출처·시간 제한을 적용합니다. 상세 설정과 체험 순서는 [로컬 지식 MCP 가이드](docs/KNOWLEDGE_MCP.md)를 참고하세요. 릴리스 승인과 배포 결과는 [DEPLOYMENT PM-059](docs/DEPLOYMENT.md)을 따릅니다.
+
 ## 저장과 검증 한계
 
 - 사용자가 저장한 TO 기본 양식과 일반 기본값은 브라우저에 유지합니다.
@@ -87,3 +93,12 @@ npm run build
 - npm run test:resource-refresh — 합성 로컬 모드의 전체 재조회
 
 합성 로컬 응답 시험은 실제 계정 조회를 대신하지 않습니다. 이력 재작성 이후 검증 결과는 공개 전 점검 문서에 기록하며, 과거 배포 문서의 커밋 ID는 재작성 전 참고 기록입니다.
+
+이번 로컬 지식 MCP 변경의 개발 검증은 기존 131개와 신규 8개를 합친 139개 테스트·타입 검사·프로덕션 빌드 통과입니다. 375/1440px 실제 Tool 체험 및 기존 레이아웃 회귀도 확인했습니다. 상세 범위·경고·미검증 항목은 ACCEPTANCE AC-049를 따릅니다. 사용자 인수·커밋·push·Vercel 배포는 대기입니다.
+
+
+### 지식 MCP 공개 미리보기 (PM-059)
+
+`/knowledge-mcp`에서 대표 예시 5개를 한 번씩 눌러 검색·영향·누락/차단·근거를 체험합니다. 공개·서버 미설정 환경은 동일 합성 synthetic-v2.0(36노드·48관계)의 사전 생성 응답만 표시합니다. 임의 입력은 지원하지 않으며 프로세스·외부 호출이 없습니다. 설정된 로컬 개발 환경은 기존 SDK stdio를 사용합니다. 모드별 배지와 자세한 지원 입력·실행 방법은 [KNOWLEDGE_MCP](docs/KNOWLEDGE_MCP.md)를 따릅니다. 자동 검증 결과는 [AC-050](docs/ACCEPTANCE.md)에 기록합니다.
+
+검증 명령: `npm run check`, `npm test`, `npm run build`, 로컬 빌드 서버 대상 `node scripts/check-knowledge-preview.mjs`.

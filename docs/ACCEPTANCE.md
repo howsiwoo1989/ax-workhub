@@ -737,3 +737,43 @@ origin 복원·원격 main 갱신의 명시 승인을 확인하고 Public 전환
 최종 재검증(2026-12-22): `npm test` 131개 통과, `npm run typecheck` 통과, `npm run build` 종료 코드 0으로 통과했습니다. 빌드 중 Zod 의존성의 PURE 주석 해석 경고는 발생했으며 오류는 없었습니다. 이번 문서 정리에서 브라우저 테스트·실제 엔드포인트 재호출은 하지 않았습니다.
 
 보안·정리 점검: Git 추적/공개 대상 및 미추적 후보 218개 파일을 대상으로 로컬 환경의 URL·사이트·이메일·키·토큰 계열 값(12자 이상)과 웹훅 URL 형태를 비교했고 실제 로컬 비밀값 일치·합성 예제를 제외한 웹훅 주소 흔적은 발견하지 못했습니다. 이는 현재 작업 트리 점검이며 전체 Git 이력·외부 캐시의 완전한 비밀정보 감사로 확대하지 않습니다. .env.example의 TEAMS_WEBHOOK_URL은 빈 키 1개이고 .env.local·docs/INTERVIEW.md는 ignore 및 비추적 상태입니다. 스테이징·커밋·push는 미실행입니다. `git diff --check`도 통과했습니다.
+
+## AC-049 — REQ-049 / PM-058 로컬 지식 MCP 체험
+
+개발 승인: 사용자의 로컬 화면·서버 API·보안 경계·검증 요청. D033과 KNOWLEDGE_MCP를 따른다. 구현은 /knowledge-mcp·LNB 1개, 읽기 Tool 4개, 노드/경로/누락·차단/TC 원문 근거, 접기 가능한 입력·응답 JSON이다. 결과는 화면 메모리에만 둔다.
+
+최종 실행한 개발 검증:
+- `npm test`: 기존 131개 + 신규 지식 MCP 8개 = 139개 통과, 실패·취소·건너뜀 0. 미설정·공개·production·CI runner 0회, 로컬 Host/Origin, 입력 화이트리스트·depth·추가 필드 거부, 설정 경로 검증, 실제 합성 stdio 서버의 4개 계약·오류, 부모 환경변수 비전달, 원시 예외 비노출, 타임아웃·응답 크기·동시 상한을 검사했다.
+- `npm run typecheck`: 통과. 개발 서버와 충돌하지 않도록 AX_BUILD_DIR=.cache/knowledge-mcp-build-nuxt를 사용했다.
+- `npm run build`: node-server 프로덕션 빌드 종료 코드 0. 기존 Zod 의존성의 PURE 주석 위치 경고는 있으나 빌드 오류는 없다. Vercel 배포는 실행하지 않았다.
+- `node scripts/check-knowledge-mcp.mjs`: 실제 로컬 enterprise-knowledge-mcp synthetic-v2.0으로 375/1440px LNB·키보드·4개 Tool·빈 결과·없는 ID·PARTIAL·옵션 토글·JSON·가로 넘침 통과. 로딩/비활성 UI의 route 대역 검사와 실제 응답 검사를 구분한다. 첫 실행은 Vite 최적화 재로드로 중단됐으며 최종 실행은 두 폭 모두 통과했다.
+- 실제 설정 없는 Nuxt 개발 서버의 API 및 375/1440px 비활성 UI도 별도로 통과했다. production 및 production+VERCEL=1 서버에 실행 표식 파일을 만드는 엔트리를 설정해 4개 Tool 요청이 모두 disabled이며 표식이 생성되지 않음을 확인했다. 이는 로컬 배포 경계 시험이며 실제 Vercel 호출 결과는 아니다.
+- 기존 `npm run test:layout`: 375/1440px 기존 메뉴 6개·키보드·가로 넘침 통과. 새 LNB는 위 신규 스크립트에서 추가 검증했다.
+- `git diff --check`, .env.local·docs/INTERVIEW.md·.cache 산출물 ignore 및 비추적 확인. 스테이징·커밋·push 없음. 기존 미추적 teams-pm057-deployment.json은 수정하지 않았다.
+
+미검증·대기: 사용자 직접 검수/인수, Vercel 실제 배포, 다른 운영체제/브라우저, 장기 부하·성능 수치. 실행 파일은 신뢰한 로컬 코드여야 하며 OS 샌드박스나 임의 코드의 안전성 검증을 제공하지 않는다. 사용자 절차는 UAT_REPORT PM-058을 따른다.
+
+
+## AC-050 — 공개 지식 스냅샷 미리보기 (REQ-050 / PM-059)
+
+| 인수 기준 | 개발 검증 결과 |
+| --- | --- |
+| 같은 합성 36노드·48관계와 원본 Tool 논리 응답 유지 | 원본 fixture 17개와 실제 SDK stdio 응답 전체 깊은 동등 비교 통과 후 대표 응답 5개 캡처. synthetic-v2.0, ok/data/meta·배열 순서 보존 |
+| 공개·미설정·Vercel/production/CI에서 프로세스·외부 호출 없음 | 7개 환경 조합 × 대표 입력 5개 성공, 주입 Runner 실행 0회. 설정값이 있는 공개 환경도 정적 응답 |
+| 로컬 실제 stdio 유지 및 실패를 숨기지 않음 | 합성 테스트 서버 실제 SDK Tool 4종 계약 통과. 실제 enterprise 서버 대상 UI 375px·1440px에서 대표 5개 성공·local-stdio 표시. 로컬 연결 실패의 미리보기 비대체 테스트 통과 |
+| 대표 예시 한 번 클릭·출처 표시·임의 입력 미지원 | 공개/로컬 두 모드에서 예시 5개 각각 요청 1회. 공개 임의 ID·필터·페이지·깊이·옵션 거절 및 대표 예시 안내 통과 |
+| 좁은/넓은 화면·키보드·원문·로딩·오류 | 두 모드의 375px·1440px 자동 UI 통과. 키보드 예시 실행·JSON 펼치기·TC 원문·로딩 중 버튼 잠금·통신 실패·가로 넘침 없음. 기존 로컬 UI 회귀도 두 너비에서 통과 |
+| 민감정보·로컬 절대 경로 제외 | 합성 fixture 출처 확인, 정적 JSON의 드라이브 경로·URL·이메일 유사 패턴 검사 통과. 빌드 실행 코드/JSON/HTML/CSS 1,160개에서 로컬 작업/사용자 경로 0건 |
+
+실행한 명령: `npm run check`(타입 검사 통과), `npm test`(141/141 통과), `npm run build`(완료), `node scripts/check-knowledge-preview.mjs`(공개·로컬 모드 각각 통과), `node scripts/check-knowledge-mcp.mjs`(기존 로컬 UI 회귀 통과). UI는 Chromium 자동 검증이며 실제 면접관·사용자 검수가 아니다. 초기 로컬 개발 서버 UI 실행은 의존성 최적화 중 응답 대기 시간 초과로 실패했고, networkidle 대기 추가 후 통과했다.
+
+프로덕션 UI는 로컬 빌드 서버에 VERCEL=1과 실행 불가 엔트리를 설정해 확인했다. Windows에서 빌드 산출물 직접 시작 시 기존 Nitro/Icon의 file:///_entry.js 초기화 오류가 발생하여, 생성 파일을 수정하지 않고 globalThis._importMeta_에 실행 엔트리 URL을 사전 설정하는 Node 동적 import 래퍼로 검증했다. 타입·빌드는 성공이며 이 Windows 직접 실행 제약은 별도 남는다. Zod PURE 주석 및 큰 청크에 대한 빌드 경고는 성공과 구분한다.
+
+미검증·미해결: 실제 Vercel 배포/공개 URL, 사용자 직접 인수, 수동 스크린리더, 운영 부하·실제 업무 효과. 사용자 최종 인수·커밋·push·배포: 대기. 외부 LLM·조직 데이터·쓰기·영구 저장은 추가하지 않았다.
+
+
+### AC-050 릴리스 승인 후속
+
+사용자가 “커밋, push, 배포 진행해줘”로 보고된 지식 MCP 변경의 릴리스를 승인했다. 위 사용자 인수·배포 대기는 승인 전 상태다. 개별 직접 검수 절차 수행은 새로 주장하지 않으며 동일 SHA의 배포 및 공개 검증 결과는 DEPLOYMENT PM-059을 따른다.
+
+릴리스 직전 재검증: `npm run check` 통과, `npm test` 141/141 통과, `NITRO_PRESET=vercel npm run build` 통과. 기존 Zod PURE 주석 경고는 남는다. 메뉴의 모드 설명을 읽기 전용 체험으로 정리하고 공개 UI 검증 스크립트는 지정된 공개 데모 origin만 추가 허용했다. 공개 동작 결과는 DEPLOYMENT PM-059에 연결한다.

@@ -1,0 +1,1713 @@
+{
+  "datasetVersion": "synthetic-v2.0",
+  "nodeCount": 36,
+  "edgeCount": 48,
+  "provenance": {
+    "source": "enterprise-knowledge-mcp 합성 fixture",
+    "goldenCasesVerified": 17
+  },
+  "cases": [
+    {
+      "id": "search-login",
+      "label": "검색 로그인",
+      "tool": "search_knowledge",
+      "arguments": {
+        "query": "로그인",
+        "limit": 20,
+        "offset": 0
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "items": [
+            {
+              "node": {
+                "id": "FEAT-001",
+                "type": "Feature",
+                "title": "로그인",
+                "description": "합성 기능: 로그인",
+                "status": "active",
+                "tags": [],
+                "source": {
+                  "provider": "mock",
+                  "externalId": "FEAT-001"
+                }
+              },
+              "matchedFields": [
+                "title",
+                "description"
+              ]
+            },
+            {
+              "node": {
+                "id": "SPEC-001",
+                "type": "Spec",
+                "title": "로그인 정책서",
+                "description": "합성 기획서: 로그인의 동작 규칙",
+                "status": "active",
+                "tags": [],
+                "source": {
+                  "provider": "mock",
+                  "externalId": "SPEC-001"
+                }
+              },
+              "matchedFields": [
+                "title",
+                "description"
+              ]
+            }
+          ],
+          "total": 2,
+          "nextOffset": null
+        },
+        "meta": {
+          "schemaVersion": "1.0",
+          "datasetVersion": "synthetic-v2.0",
+          "truncated": false,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "impact-feature",
+      "label": "영향 FEAT-001",
+      "tool": "analyze_impact",
+      "arguments": {
+        "nodeId": "FEAT-001",
+        "maxDepth": 3
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "rootId": "FEAT-001",
+          "nodes": [
+            {
+              "id": "FEAT-001",
+              "type": "Feature",
+              "title": "로그인",
+              "description": "합성 기능: 로그인",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "FEAT-001"
+              }
+            },
+            {
+              "id": "ISS-001",
+              "type": "Issue",
+              "title": "인증 정책 구현",
+              "description": "합성 작업: 인증 정책 구현",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "ISS-001"
+              }
+            },
+            {
+              "id": "REQ-001",
+              "type": "Requirement",
+              "title": "잠금 임계값",
+              "description": "연속 인증 실패 5회에 계정을 잠근다",
+              "status": "active",
+              "tags": [
+                "auth",
+                "lock"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-001"
+              }
+            },
+            {
+              "id": "REQ-002",
+              "type": "Requirement",
+              "title": "잠금 해제",
+              "description": "가상 대기 시간이 지나면 잠금을 해제한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-002"
+              }
+            },
+            {
+              "id": "REQ-003",
+              "type": "Requirement",
+              "title": "세션 만료",
+              "description": "가상 유휴 시간이 지나면 세션을 만료한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-003"
+              }
+            },
+            {
+              "id": "REQ-004",
+              "type": "Requirement",
+              "title": "세션 종료",
+              "description": "종료 요청 시 가상 세션을 폐기한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-004"
+              }
+            },
+            {
+              "id": "SPEC-001",
+              "type": "Spec",
+              "title": "로그인 정책서",
+              "description": "합성 기획서: 로그인의 동작 규칙",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "SPEC-001"
+              }
+            },
+            {
+              "id": "TC-001",
+              "type": "TestCase",
+              "title": "임계값 경계 검증",
+              "description": "합성 테스트 정의: 임계값 경계 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-001"
+              }
+            },
+            {
+              "id": "TC-002",
+              "type": "TestCase",
+              "title": "인증 실패 누적 검증",
+              "description": "합성 테스트 정의: 인증 실패 누적 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-002"
+              }
+            },
+            {
+              "id": "TC-003",
+              "type": "TestCase",
+              "title": "대기 후 해제 검증",
+              "description": "합성 테스트 정의: 대기 후 해제 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-003"
+              }
+            },
+            {
+              "id": "TC-004",
+              "type": "TestCase",
+              "title": "유휴 만료 검증",
+              "description": "합성 테스트 정의: 유휴 만료 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-004"
+              }
+            },
+            {
+              "id": "TC-005",
+              "type": "TestCase",
+              "title": "종료 요청 검증",
+              "description": "합성 테스트 정의: 종료 요청 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-005"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "EDGE-001",
+              "type": "DEFINES",
+              "source": "FEAT-001",
+              "target": "SPEC-001",
+              "rationale": "합성 기능의 기획서"
+            },
+            {
+              "id": "EDGE-004",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-001",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-005",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-002",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-006",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-003",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-007",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-004",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-015",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-016",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-002",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-025",
+              "type": "VERIFIES",
+              "source": "TC-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-026",
+              "type": "VERIFIES",
+              "source": "TC-002",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-027",
+              "type": "VERIFIES",
+              "source": "TC-003",
+              "target": "REQ-002",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-028",
+              "type": "VERIFIES",
+              "source": "TC-004",
+              "target": "REQ-003",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-029",
+              "type": "VERIFIES",
+              "source": "TC-005",
+              "target": "REQ-004",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-041",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "ISS-001",
+              "rationale": "기획 변경이 인증 구현 작업에 전파"
+            },
+            {
+              "id": "EDGE-043",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "REQ-002",
+              "rationale": "잠금 임계값 변경이 해제 정책에 영향"
+            },
+            {
+              "id": "EDGE-044",
+              "type": "IMPACTS",
+              "source": "REQ-002",
+              "target": "REQ-001",
+              "rationale": "해제 정책 변경이 임계값 정책에 영향"
+            }
+          ],
+          "impacts": [
+            {
+              "nodeId": "SPEC-001",
+              "distance": 1,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-001",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-002",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-005",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-003",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-003"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-006",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-004",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-004"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-007",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "ISS-001",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-001",
+                  "ISS-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-041",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-001",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-001",
+                  "TC-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-002",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-001",
+                  "TC-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-026",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-003",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-002",
+                  "TC-003"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-005",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-027",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-004",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-003",
+                  "TC-004"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-006",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-028",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-005",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "FEAT-001",
+                  "SPEC-001",
+                  "REQ-004",
+                  "TC-005"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-001",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-007",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-029",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            }
+          ],
+          "activeBlockerEdgeIds": []
+        },
+        "meta": {
+          "schemaVersion": "1.0",
+          "datasetVersion": "synthetic-v2.0",
+          "truncated": true,
+          "warnings": [
+            "DEPTH_LIMIT"
+          ]
+        }
+      }
+    },
+    {
+      "id": "impact-spec",
+      "label": "영향 SPEC-001",
+      "tool": "analyze_impact",
+      "arguments": {
+        "nodeId": "SPEC-001",
+        "maxDepth": 3
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "rootId": "SPEC-001",
+          "nodes": [
+            {
+              "id": "ISS-001",
+              "type": "Issue",
+              "title": "인증 정책 구현",
+              "description": "합성 작업: 인증 정책 구현",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "ISS-001"
+              }
+            },
+            {
+              "id": "REQ-001",
+              "type": "Requirement",
+              "title": "잠금 임계값",
+              "description": "연속 인증 실패 5회에 계정을 잠근다",
+              "status": "active",
+              "tags": [
+                "auth",
+                "lock"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-001"
+              }
+            },
+            {
+              "id": "REQ-002",
+              "type": "Requirement",
+              "title": "잠금 해제",
+              "description": "가상 대기 시간이 지나면 잠금을 해제한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-002"
+              }
+            },
+            {
+              "id": "REQ-003",
+              "type": "Requirement",
+              "title": "세션 만료",
+              "description": "가상 유휴 시간이 지나면 세션을 만료한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-003"
+              }
+            },
+            {
+              "id": "REQ-004",
+              "type": "Requirement",
+              "title": "세션 종료",
+              "description": "종료 요청 시 가상 세션을 폐기한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-004"
+              }
+            },
+            {
+              "id": "SPEC-001",
+              "type": "Spec",
+              "title": "로그인 정책서",
+              "description": "합성 기획서: 로그인의 동작 규칙",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "SPEC-001"
+              }
+            },
+            {
+              "id": "TC-001",
+              "type": "TestCase",
+              "title": "임계값 경계 검증",
+              "description": "합성 테스트 정의: 임계값 경계 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-001"
+              }
+            },
+            {
+              "id": "TC-002",
+              "type": "TestCase",
+              "title": "인증 실패 누적 검증",
+              "description": "합성 테스트 정의: 인증 실패 누적 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-002"
+              }
+            },
+            {
+              "id": "TC-003",
+              "type": "TestCase",
+              "title": "대기 후 해제 검증",
+              "description": "합성 테스트 정의: 대기 후 해제 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-003"
+              }
+            },
+            {
+              "id": "TC-004",
+              "type": "TestCase",
+              "title": "유휴 만료 검증",
+              "description": "합성 테스트 정의: 유휴 만료 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-004"
+              }
+            },
+            {
+              "id": "TC-005",
+              "type": "TestCase",
+              "title": "종료 요청 검증",
+              "description": "합성 테스트 정의: 종료 요청 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-005"
+              }
+            },
+            {
+              "id": "TC-006",
+              "type": "TestCase",
+              "title": "역할 부여 검증",
+              "description": "합성 테스트 정의: 역할 부여 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-006"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "EDGE-004",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-001",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-005",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-002",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-006",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-003",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-007",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-004",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-015",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-016",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-002",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-025",
+              "type": "VERIFIES",
+              "source": "TC-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-026",
+              "type": "VERIFIES",
+              "source": "TC-002",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-027",
+              "type": "VERIFIES",
+              "source": "TC-003",
+              "target": "REQ-002",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-028",
+              "type": "VERIFIES",
+              "source": "TC-004",
+              "target": "REQ-003",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-029",
+              "type": "VERIFIES",
+              "source": "TC-005",
+              "target": "REQ-004",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-041",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "ISS-001",
+              "rationale": "기획 변경이 인증 구현 작업에 전파"
+            },
+            {
+              "id": "EDGE-042",
+              "type": "IMPACTS",
+              "source": "ISS-001",
+              "target": "TC-006",
+              "rationale": "인증 구현 변경 시 역할 부여 회귀 검증 필요"
+            },
+            {
+              "id": "EDGE-043",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "REQ-002",
+              "rationale": "잠금 임계값 변경이 해제 정책에 영향"
+            },
+            {
+              "id": "EDGE-044",
+              "type": "IMPACTS",
+              "source": "REQ-002",
+              "target": "REQ-001",
+              "rationale": "해제 정책 변경이 임계값 정책에 영향"
+            }
+          ],
+          "impacts": [
+            {
+              "nodeId": "REQ-001",
+              "distance": 1,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-002",
+              "distance": 1,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-005",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-003",
+              "distance": 1,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-003"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-006",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "REQ-004",
+              "distance": 1,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-004"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-007",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "ISS-001",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-001",
+                  "ISS-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-041",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-001",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-001",
+                  "TC-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-002",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-001",
+                  "TC-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-026",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-003",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-002",
+                  "TC-003"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-005",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-027",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-004",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-003",
+                  "TC-004"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-006",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-028",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-005",
+              "distance": 2,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-004",
+                  "TC-005"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-007",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-029",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "nodeId": "TC-006",
+              "distance": 3,
+              "path": {
+                "nodeIds": [
+                  "SPEC-001",
+                  "REQ-001",
+                  "ISS-001",
+                  "TC-006"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-041",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-042",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            }
+          ],
+          "activeBlockerEdgeIds": []
+        },
+        "meta": {
+          "schemaVersion": "1.0",
+          "datasetVersion": "synthetic-v2.0",
+          "truncated": false,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "coverage-all",
+      "label": "누락·차단 전체 조회 (빈칸)",
+      "tool": "find_coverage_gaps",
+      "arguments": {
+        "includeBlocked": true,
+        "limit": 20,
+        "offset": 0
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "scope": {
+            "featureId": null
+          },
+          "summary": {
+            "requirements": 12,
+            "withActiveSpec": 11,
+            "withActiveTest": 9,
+            "withImplementingIssue": 10,
+            "missingSpec": 1,
+            "missingTest": 3,
+            "missingImplementation": 2,
+            "requirementsWithGaps": 3
+          },
+          "gaps": [
+            {
+              "requirement": {
+                "id": "REQ-008",
+                "type": "Requirement",
+                "title": "권한 감사",
+                "description": "권한 변경의 합성 이벤트를 기록한다",
+                "status": "active",
+                "tags": [
+                  "access"
+                ],
+                "source": {
+                  "provider": "mock",
+                  "externalId": "REQ-008"
+                }
+              },
+              "reasons": [
+                "NO_ACTIVE_TEST",
+                "NO_IMPLEMENTING_ISSUE"
+              ],
+              "evidence": {
+                "checkedRules": [
+                  "SPEC_DEFINES_REQUIREMENT",
+                  "TEST_VERIFIES_REQUIREMENT",
+                  "ISSUE_IMPLEMENTS_REQUIREMENT"
+                ],
+                "linkedSpecIds": [
+                  "SPEC-002"
+                ],
+                "activeSpecIds": [
+                  "SPEC-002"
+                ],
+                "linkedTestCaseIds": [],
+                "activeTestCaseIds": [],
+                "linkedIssueIds": [],
+                "implementingIssueIds": []
+              }
+            },
+            {
+              "requirement": {
+                "id": "REQ-011",
+                "type": "Requirement",
+                "title": "알림 보관",
+                "description": "가상 보관 기간이 지나면 알림을 숨긴다",
+                "status": "active",
+                "tags": [
+                  "notice"
+                ],
+                "source": {
+                  "provider": "mock",
+                  "externalId": "REQ-011"
+                }
+              },
+              "reasons": [
+                "NO_ACTIVE_TEST"
+              ],
+              "evidence": {
+                "checkedRules": [
+                  "SPEC_DEFINES_REQUIREMENT",
+                  "TEST_VERIFIES_REQUIREMENT",
+                  "ISSUE_IMPLEMENTS_REQUIREMENT"
+                ],
+                "linkedSpecIds": [
+                  "SPEC-003"
+                ],
+                "activeSpecIds": [
+                  "SPEC-003"
+                ],
+                "linkedTestCaseIds": [
+                  "TC-011"
+                ],
+                "activeTestCaseIds": [],
+                "linkedIssueIds": [
+                  "ISS-006"
+                ],
+                "implementingIssueIds": [
+                  "ISS-006"
+                ]
+              }
+            },
+            {
+              "requirement": {
+                "id": "REQ-012",
+                "type": "Requirement",
+                "title": "분류 대기",
+                "description": "아직 기능과 연결되지 않은 합성 요구사항",
+                "status": "active",
+                "tags": [
+                  "orphan"
+                ],
+                "source": {
+                  "provider": "mock",
+                  "externalId": "REQ-012"
+                }
+              },
+              "reasons": [
+                "NO_ACTIVE_SPEC",
+                "NO_ACTIVE_TEST",
+                "NO_IMPLEMENTING_ISSUE"
+              ],
+              "evidence": {
+                "checkedRules": [
+                  "SPEC_DEFINES_REQUIREMENT",
+                  "TEST_VERIFIES_REQUIREMENT",
+                  "ISSUE_IMPLEMENTS_REQUIREMENT"
+                ],
+                "linkedSpecIds": [],
+                "activeSpecIds": [],
+                "linkedTestCaseIds": [],
+                "activeTestCaseIds": [],
+                "linkedIssueIds": [],
+                "implementingIssueIds": []
+              }
+            }
+          ],
+          "total": 3,
+          "nextOffset": null,
+          "blocked": {
+            "items": [
+              {
+                "node": {
+                  "id": "FEAT-002",
+                  "type": "Feature",
+                  "title": "권한 관리",
+                  "description": "합성 기능: 권한 관리",
+                  "status": "active",
+                  "tags": [],
+                  "source": {
+                    "provider": "mock",
+                    "externalId": "FEAT-002"
+                  }
+                },
+                "reason": "BLOCKED_BY_UNRESOLVED_ISSUE",
+                "blockerIssues": [
+                  {
+                    "id": "ISS-003",
+                    "type": "Issue",
+                    "title": "역할 부여 구현",
+                    "description": "합성 작업: 역할 부여 구현",
+                    "status": "active",
+                    "tags": [],
+                    "source": {
+                      "provider": "mock",
+                      "externalId": "ISS-003"
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "EDGE-038",
+                    "type": "BLOCKS",
+                    "source": "ISS-003",
+                    "target": "FEAT-002",
+                    "rationale": "역할 부여 선행 작업이 권한 기능을 차단"
+                  }
+                ]
+              },
+              {
+                "node": {
+                  "id": "ISS-004",
+                  "type": "Issue",
+                  "title": "권한 확인 구현",
+                  "description": "합성 작업: 권한 확인 구현",
+                  "status": "active",
+                  "tags": [],
+                  "source": {
+                    "provider": "mock",
+                    "externalId": "ISS-004"
+                  }
+                },
+                "reason": "BLOCKED_BY_UNRESOLVED_ISSUE",
+                "blockerIssues": [
+                  {
+                    "id": "ISS-003",
+                    "type": "Issue",
+                    "title": "역할 부여 구현",
+                    "description": "합성 작업: 역할 부여 구현",
+                    "status": "active",
+                    "tags": [],
+                    "source": {
+                      "provider": "mock",
+                      "externalId": "ISS-003"
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "EDGE-037",
+                    "type": "BLOCKS",
+                    "source": "ISS-003",
+                    "target": "ISS-004",
+                    "rationale": "역할 부여 선행 작업이 권한 확인 작업을 차단"
+                  }
+                ]
+              },
+              {
+                "node": {
+                  "id": "ISS-005",
+                  "type": "Issue",
+                  "title": "알림 수신 구현",
+                  "description": "합성 작업: 알림 수신 구현",
+                  "status": "resolved",
+                  "tags": [],
+                  "source": {
+                    "provider": "mock",
+                    "externalId": "ISS-005"
+                  }
+                },
+                "reason": "BLOCKED_BY_UNRESOLVED_ISSUE",
+                "blockerIssues": [
+                  {
+                    "id": "ISS-006",
+                    "type": "Issue",
+                    "title": "알림 보관 구현",
+                    "description": "합성 작업: 알림 보관 구현",
+                    "status": "draft",
+                    "tags": [],
+                    "source": {
+                      "provider": "mock",
+                      "externalId": "ISS-006"
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "EDGE-040",
+                    "type": "BLOCKS",
+                    "source": "ISS-006",
+                    "target": "ISS-005",
+                    "rationale": "합성 후속 변경이 알림 작업을 차단"
+                  }
+                ]
+              }
+            ],
+            "total": 3,
+            "nextOffset": null
+          }
+        },
+        "meta": {
+          "schemaVersion": "1.0",
+          "datasetVersion": "synthetic-v2.0",
+          "truncated": false,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "id": "trace-tc",
+      "label": "근거 추적 TC-001",
+      "tool": "get_traceability",
+      "arguments": {
+        "nodeId": "TC-001",
+        "maxDepth": 2,
+        "includeEvidence": true
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "rootId": "TC-001",
+          "nodes": [
+            {
+              "id": "ISS-001",
+              "type": "Issue",
+              "title": "인증 정책 구현",
+              "description": "합성 작업: 인증 정책 구현",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "ISS-001"
+              }
+            },
+            {
+              "id": "REQ-001",
+              "type": "Requirement",
+              "title": "잠금 임계값",
+              "description": "연속 인증 실패 5회에 계정을 잠근다",
+              "status": "active",
+              "tags": [
+                "auth",
+                "lock"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-001"
+              }
+            },
+            {
+              "id": "REQ-002",
+              "type": "Requirement",
+              "title": "잠금 해제",
+              "description": "가상 대기 시간이 지나면 잠금을 해제한다",
+              "status": "active",
+              "tags": [
+                "auth"
+              ],
+              "source": {
+                "provider": "mock",
+                "externalId": "REQ-002"
+              }
+            },
+            {
+              "id": "SPEC-001",
+              "type": "Spec",
+              "title": "로그인 정책서",
+              "description": "합성 기획서: 로그인의 동작 규칙",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "SPEC-001"
+              }
+            },
+            {
+              "id": "TC-001",
+              "type": "TestCase",
+              "title": "임계값 경계 검증",
+              "description": "합성 테스트 정의: 임계값 경계 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-001"
+              }
+            },
+            {
+              "id": "TC-002",
+              "type": "TestCase",
+              "title": "인증 실패 누적 검증",
+              "description": "합성 테스트 정의: 인증 실패 누적 검증",
+              "status": "active",
+              "tags": [],
+              "source": {
+                "provider": "mock",
+                "externalId": "TC-002"
+              }
+            }
+          ],
+          "edges": [
+            {
+              "id": "EDGE-004",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-001",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-005",
+              "type": "DEFINES",
+              "source": "SPEC-001",
+              "target": "REQ-002",
+              "rationale": "합성 정책의 요구사항 정의"
+            },
+            {
+              "id": "EDGE-015",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-016",
+              "type": "IMPLEMENTS",
+              "source": "ISS-001",
+              "target": "REQ-002",
+              "rationale": "합성 요구사항 구현 작업"
+            },
+            {
+              "id": "EDGE-025",
+              "type": "VERIFIES",
+              "source": "TC-001",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-026",
+              "type": "VERIFIES",
+              "source": "TC-002",
+              "target": "REQ-001",
+              "rationale": "합성 요구사항 검증 정의"
+            },
+            {
+              "id": "EDGE-041",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "ISS-001",
+              "rationale": "기획 변경이 인증 구현 작업에 전파"
+            },
+            {
+              "id": "EDGE-043",
+              "type": "IMPACTS",
+              "source": "REQ-001",
+              "target": "REQ-002",
+              "rationale": "잠금 임계값 변경이 해제 정책에 영향"
+            },
+            {
+              "id": "EDGE-044",
+              "type": "IMPACTS",
+              "source": "REQ-002",
+              "target": "REQ-001",
+              "rationale": "해제 정책 변경이 임계값 정책에 영향"
+            }
+          ],
+          "paths": [
+            {
+              "targetId": "ISS-001",
+              "path": {
+                "nodeIds": [
+                  "TC-001",
+                  "REQ-001",
+                  "ISS-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-015",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "targetId": "REQ-001",
+              "path": {
+                "nodeIds": [
+                  "TC-001",
+                  "REQ-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "targetId": "REQ-002",
+              "path": {
+                "nodeIds": [
+                  "TC-001",
+                  "REQ-001",
+                  "REQ-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-043",
+                    "direction": "forward"
+                  }
+                ]
+              }
+            },
+            {
+              "targetId": "SPEC-001",
+              "path": {
+                "nodeIds": [
+                  "TC-001",
+                  "REQ-001",
+                  "SPEC-001"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-004",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            },
+            {
+              "targetId": "TC-002",
+              "path": {
+                "nodeIds": [
+                  "TC-001",
+                  "REQ-001",
+                  "TC-002"
+                ],
+                "steps": [
+                  {
+                    "edgeId": "EDGE-025",
+                    "direction": "forward"
+                  },
+                  {
+                    "edgeId": "EDGE-026",
+                    "direction": "reverse"
+                  }
+                ]
+              }
+            }
+          ],
+          "evidenceStatus": "PARTIAL",
+          "evidence": {
+            "basis": "RETURNED_SUBGRAPH",
+            "requirements": [
+              {
+                "requirementId": "REQ-001",
+                "specIds": [
+                  "SPEC-001"
+                ],
+                "issueIds": [
+                  "ISS-001"
+                ],
+                "testCaseIds": [
+                  "TC-001",
+                  "TC-002"
+                ],
+                "verificationPoints": [
+                  {
+                    "sourceNodeId": "REQ-001",
+                    "field": "description",
+                    "text": "연속 인증 실패 5회에 계정을 잠근다"
+                  },
+                  {
+                    "sourceNodeId": "TC-001",
+                    "field": "description",
+                    "text": "합성 테스트 정의: 임계값 경계 검증"
+                  },
+                  {
+                    "sourceNodeId": "TC-002",
+                    "field": "description",
+                    "text": "합성 테스트 정의: 인증 실패 누적 검증"
+                  }
+                ],
+                "missingReasons": [],
+                "omittedLinkedNodeIds": []
+              },
+              {
+                "requirementId": "REQ-002",
+                "specIds": [
+                  "SPEC-001"
+                ],
+                "issueIds": [
+                  "ISS-001"
+                ],
+                "testCaseIds": [],
+                "verificationPoints": [
+                  {
+                    "sourceNodeId": "REQ-002",
+                    "field": "description",
+                    "text": "가상 대기 시간이 지나면 잠금을 해제한다"
+                  }
+                ],
+                "missingReasons": [],
+                "omittedLinkedNodeIds": [
+                  "TC-003"
+                ]
+              }
+            ]
+          }
+        },
+        "meta": {
+          "schemaVersion": "1.0",
+          "datasetVersion": "synthetic-v2.0",
+          "truncated": true,
+          "warnings": [
+            "DEPTH_LIMIT"
+          ]
+        }
+      }
+    }
+  ]
+}
